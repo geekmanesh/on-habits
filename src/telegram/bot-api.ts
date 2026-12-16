@@ -12,11 +12,17 @@ async function botApi(token: string, method: string, body: Record<string, unknow
   return true;
 }
 
-export async function sendMessage(token: string, chatId: string, text: string): Promise<void> {
+export async function sendMessage(
+  token: string,
+  chatId: string,
+  text: string,
+  options?: { parseMode?: "HTML" },
+): Promise<void> {
   await botApi(token, "sendMessage", {
     chat_id: chatId,
     text,
     disable_web_page_preview: true,
+    ...(options?.parseMode ? { parse_mode: options.parseMode } : {}),
   });
 }
 

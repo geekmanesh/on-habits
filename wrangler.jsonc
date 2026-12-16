@@ -24,7 +24,8 @@
 	},
 	"vars": {
 		"GROUP_TIMEZONE": "Asia/Tehran",
-		"WEBAPP_URL": "https://on-habits.geekmanesh.workers.dev"
+		"WEBAPP_URL": "https://on-habits.geekmanesh.workers.dev",
+		"TELEGRAM_STARTAPP_URL": "https://t.me/onhabits_bot?startapp"
 	},
 	"secrets": {
 		"required": [

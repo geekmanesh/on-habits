@@ -12,10 +12,22 @@ export function shouldRunSummary(now: Date, env: Env): boolean {
   return minute === 0 && (SUMMARY_LOCAL_HOURS as readonly number[]).includes(hour);
 }
 
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 function formatHabitLine(h: HabitToday): string {
   const mark = h.done ? "✅" : "❌";
-  const label = h.emoji ? `${h.emoji} ${h.title}` : h.title;
+  const title = escapeHtml(h.title);
+  const label = h.emoji ? `${h.emoji} ${title}` : title;
   return `  ${mark} ${label}`;
+}
+
+function formatAppLink(env: Env): string {
+  const url = env.TELEGRAM_STARTAPP_URL?.trim();
+  if (!url) return "";
+  const label = escapeHtml(t("bot.summaryAppLink"));
+  return `🔗 <a href="${escapeHtml(url)}">${label}</a>`;
 }
 
 export async function postDailySummary(env: Env, now: Date = new Date()): Promise<void> {
@@ -31,7 +43,7 @@ export async function postDailySummary(env: Env, now: Date = new Date()): Promis
   const blocks: string[] = [t("bot.summaryTitle", { date, time }), ""];
 
   for (const member of board) {
-    blocks.push(member.displayName);
+    blocks.push(escapeHtml(member.displayName));
     if (member.habits.length === 0) {
       blocks.push(`  ${t("bot.summaryNoHabits")}`);
     } else {
@@ -42,9 +54,15 @@ export async function postDailySummary(env: Env, now: Date = new Date()): Promis
     blocks.push("");
   }
 
-  blocks.push(t("bot.summaryFooter"));
+  const appLink = formatAppLink(env);
+  if (appLink) {
+    blocks.push("");
+    blocks.push(appLink);
+  }
 
-  await sendMessage(env.TELEGRAM_BOT_TOKEN, env.TELEGRAM_GROUP_CHAT_ID, blocks.join("\n"));
+  await sendMessage(env.TELEGRAM_BOT_TOKEN, env.TELEGRAM_GROUP_CHAT_ID, blocks.join("\n"), {
+    parseMode: "HTML",
+  });
 }
 
 export async function handleScheduled(env: Env, now: Date = new Date()): Promise<void> {

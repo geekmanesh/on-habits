@@ -28,6 +28,6 @@
     "webappUrlMissing": "App URL is not configured (WEBAPP_URL on the Worker).",
     "summaryTitle": "📋 {date} · {time}",
     "summaryNoHabits": "— no habits",
-    "summaryFooter": "Open the app to check in."
+    "summaryAppLink": "Mark your habits — keep the streak alive!"
   }
 }
