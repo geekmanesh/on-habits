@@ -4,7 +4,7 @@ Open-source Telegram **Mini App** for a **single group** to track habits and see
 
 **This instance:** ~3 people, one group, timezone default `Asia/Tehran` (override via `GROUP_TIMEZONE`).
 
-**Status:** repository scaffold only — Telegram bot not created yet, no application code.
+**Status:** Worker API, D1 schema, and Mini App shell are in place. Follow **[docs/SETUP.md](./docs/SETUP.md)** to create D1, the Telegram bot, and deploy.
 
 ## Stack
 
@@ -22,10 +22,13 @@ Open-source Telegram **Mini App** for a **single group** to track habits and see
 on-habits/
 ├── .github/workflows/   # CI (and future CD to Cloudflare)
 ├── migrations/          # D1 SQL migrations (wrangler d1 migrations)
-├── public/              # Frontend static files
-├── src/                 # Worker entry and handlers (empty until implementation)
+├── app/                 # Mini App source (Vite → public/)
+├── locales/             # English strings (shared with Worker)
+├── public/              # Built Mini App (generated)
+├── src/                 # Worker API, bot, cron, streak logic
 ├── AGENTS.md            # Product rules, domain model, open questions (for humans + agents)
-├── wrangler.toml        # Worker + D1 + assets configuration
+├── wrangler.jsonc       # Worker + D1 + assets (CF-recommended config)
+├── docs/SETUP.md        # Step-by-step Cloudflare + Telegram setup
 ├── package.json
 └── tsconfig.json
 ```
@@ -38,13 +41,16 @@ on-habits/
 - GitHub repo connected for CI/CD
 - Telegram bot token from [@BotFather](https://t.me/BotFather) (not set up yet)
 
-## Local development (when code exists)
+## Local development
 
-1. `npm install` (devDependencies will be added with the first implementation PR).
-2. Copy `.dev.vars.example` → `.dev.vars` and set `TELEGRAM_BOT_TOKEN`.
-3. Create D1 database and uncomment `[[d1_databases]]` in `wrangler.toml`.
-4. `npm run db:migrate:local` then `npm run dev`.
-5. Point Telegram webhook at your tunnel URL or deployed Worker `/webhook` path.
+See **[docs/DEV.md](./docs/DEV.md)** for fast UI iteration (`npm run dev` + Vite HMR, no deploy each time).
+
+See **[docs/SETUP.md](./docs/SETUP.md)** for production Telegram + Cloudflare setup. Short version:
+
+1. `npm install` and `npx wrangler login`
+2. `cp .dev.vars.example .dev.vars` — bot token and group chat id
+3. `npm run db:migrate:local` then `npm run dev`
+4. After deploy — Mini App URL and webhook in BotFather (details in SETUP.md)
 
 ## Deployment (outline)
 
@@ -58,9 +64,13 @@ on-habits/
 | Name | Where | Notes |
 |------|--------|--------|
 | `TELEGRAM_BOT_TOKEN` | Wrangler secret / `.dev.vars` | From BotFather |
-| D1 `database_id` | `wrangler.toml` | From `wrangler d1 create on-habits` |
-| `TELEGRAM_GROUP_CHAT_ID` | Wrangler var / secret | Only this group may use the app |
-| `GROUP_TIMEZONE` | `wrangler.toml` `[vars]` | IANA zone for days/streaks (default `Asia/Tehran`) |
+| D1 `database_id` | `wrangler.jsonc` | Auto-written on first deploy, or from `wrangler d1 create` |
+| `TELEGRAM_GROUP_CHAT_ID` | Wrangler secret / `.dev.vars` | Only this group may use the app |
+| `GROUP_TIMEZONE` | `wrangler.jsonc` `vars` | IANA zone (default `Asia/Tehran`) |
+| `GROUP_SUMMARY_LOCAL_TIME` | `wrangler.jsonc` `vars` | Daily post `HH:mm` (default `17:00`) |
+## Copy
+
+Edit `locales/en.json`. Rebuild with `npm run build:app` before deploy.
 
 ## Docs for collaborators
 

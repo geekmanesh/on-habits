@@ -1,10 +1,10 @@
 # AGENTS.md — on-habits
 
-Instructions for humans and coding agents working in this repo. **No implementation yet**; use this file to align on product, rules, and architecture before writing code.
+Instructions for humans and coding agents working in this repo.
 
 ## Mission
 
-Help a **fixed friend group** build and maintain habits via a **Telegram Mini App** (day one): create habits in the app, check in, and see everyone’s habits, **day streaks**, and **per-habit streaks**. The bot exists mainly to open the app and handle webhooks—not as the primary UI for managing habits.
+Help a **fixed friend group** build and maintain habits via a **Telegram Mini App** (day one): create habits in the app, check in (done / not-done), and see everyone’s habits, **day streaks**, and **per-habit streaks**. The bot opens the app, handles webhooks, and posts a **daily group summary** at a fixed local time.
 
 ## Hard constraints
 
@@ -19,137 +19,118 @@ Help a **fixed friend group** build and maintain habits via a **Telegram Mini Ap
 - Public signup, app store distribution, or marketing landing pages.
 - Billing, subscriptions, or per-tenant admin consoles.
 - Heavy social network features (feeds, DMs between users via our app, etc.).
+- Photo/audio proof for check-ins (honor system only for v1).
 
-## Glossary (draft)
+## Glossary
 
 | Term | Meaning |
 |------|--------|
-| **Member** | A Telegram user allowed to use the bot (in the allowlist or in an allowed chat). |
-| **Habit** | Something a member commits to track (name, schedule, optional target). |
-| **Check-in** | A logged completion (or partial/failed state) for a habit on a given day/period. |
-| **Day streak** | Consecutive calendar days (in group timezone) where the member met their habit rules aggregate definition — details TBD. |
-| **Habit streak** | Consecutive periods where a specific habit was satisfied — details TBD. |
-| **Group view** | All members see all members’ habits and both streak types (no per-habit hiding). |
+| **Member** | A Telegram user in the group who has opened the Mini App at least once. |
+| **Habit** | A daily habit owned by a member (v1 schedule: `{ "type": "daily" }`). |
+| **Check-in** | Done (1) or not-done (0) for a habit on a calendar **day_key** in `GROUP_TIMEZONE`. |
+| **Good day** | All active habits for that member are **done** that day (e.g. 3/3 → counts toward **day streak**). |
+| **Day streak** | Consecutive past **good days**; today counts only when already good. In-progress today does not break the streak until the day is not good when evaluating history. |
+| **Habit streak** | Consecutive days a single habit is done; **one miss resets**. Display uses yesterday as the streak end if today is not done yet. |
+| **Group view** | All members see all members’ habits and both streak types. |
 
 ## Access control (decided)
 
-- **Single group chat ID** — `TELEGRAM_GROUP_CHAT_ID` (or equivalent). Mini App + API only for users who are members of that chat.
-- **Members** — anyone in that Telegram group who opens the Mini App; optional explicit member rows in D1 synced on first `initData` login.
-- **Non-members** — reject API and webhook actions outside the group context; bot may reply briefly that the app is private (copy TBD).
+- **Single group chat ID** — `TELEGRAM_GROUP_CHAT_ID`. API uses Telegram `initData` validation; group membership enforcement can be tightened with Bot API checks in a follow-up.
+- **Members** — upserted on `POST /api/session` from Mini App `initData`.
+- **DMs** — bot replies with localized `bot.openInGroup` (no habit management in chat).
 
-**Open:** Must the bot ignore DMs entirely, or only show a “open from our group” + Menu button?
-
-## Core features (backlog — not built)
-
-### Habits (Mini App only — no bot commands for CRUD)
-
-- [ ] Create / edit / archive a habit per member in the Mini App.
-- [ ] Habit metadata: title, emoji/icon, frequency (daily / weekdays / N times per week).
-- [ ] Optional numeric target (e.g. “30 min”, “8 glasses”) vs simple done/not-done.
-
-### Check-ins
-
-- [ ] Log today’s check-in in the Mini App (bot may offer a menu button / deep link only).
-- [ ] Edit or undo within a time window (e.g. same calendar day only).
-- [ ] Reminders (cron via [Workers Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)?) — who gets reminded when?
-
-### Social / accountability
-
-- [ ] See every member’s habits, today’s status, **day streaks**, and **habit streaks** (full mutual visibility within the group).
-- [ ] Optional reactions or lightweight “nudge” later (must stay non-spammy).
-
-### Reporting
-
-- [ ] Personal streak and completion rate.
-- [ ] Group summary (e.g. “4/5 checked in today”) in Telegram chat or on demand.
-
-### Frontend
-
-- [x] **Telegram Mini App** in `public/` from day one — primary UX for habits and check-ins.
-- [ ] Auth: validate Telegram `initData` on the Worker; verify user is in the configured group chat when required by Telegram APIs.
-
-## Business rules (to define)
-
-Document decisions here as we agree on them.
+## Business rules (decided)
 
 ### Visibility
 
-- **All habits visible to all group members.** No per-habit privacy or hide-from-group mode for v1.
+- **All habits visible to all group members.** No per-habit privacy in v1.
 
-### Time & locale
+### Time & copy
 
-- **One group timezone** for calendar days, check-in windows, and streak boundaries.
-- **Configurable** via env (e.g. `GROUP_TIMEZONE` in `wrangler.toml` / Wrangler vars) so forks are not hard-coded to Tehran.
-- **Default for this deployment:** `Asia/Tehran` (Iran). Day boundary = midnight in that zone (IANA timezone).
+- **One group timezone** (`GROUP_TIMEZONE`, default `Asia/Tehran`) for `day_key`, streaks, and summary time.
+- **Daily summary** at `GROUP_SUMMARY_LOCAL_TIME` (default `17:00`) in that timezone. Cron runs hourly UTC; Worker checks local hour:minute (works for any IANA zone).
+- **English only.** Source of truth: `locales/en.json`. Worker and Mini App use the same file; Mini App loads `GET /api/i18n` (or bundled copy under `public/locales` after build).
 
-### Streaks & misses
+### Mini App UI (decided)
 
-- Does one miss break the streak immediately?
-- Grace / “cheat days” per week?
-- How are partial completions counted?
+- **Dark mode only.** The Mini App is always dark-themed. Do not add light mode, theme toggles, or `prefers-color-scheme` branching. Do not suggest or revisit this decision in PRs or UX copy.
+
+### Streaks & check-ins
+
+- **Good day:** all active habits done that day.
+- **Habit streak:** miss once = reset (no grace days).
+- **Check-ins:** boolean done / not-done only.
+- **Schedules:** v1 daily only; extend `schedule_json` later.
 
 ### Data retention
 
-- Keep all history forever in D1, or prune old check-ins?
+- Keep full check-in history in D1 unless we add pruning later.
 
-## Technical shape (planned)
+## Core features
+
+| Area | Status |
+|------|--------|
+| D1 schema (`members`, `habits`, `check_ins`) | Done |
+| Mini App shell (my habits, group board, add habit, toggle done) | Done |
+| API + `initData` auth | Done |
+| Day / habit streak logic | Done |
+| Daily group summary cron | Done (needs Telegram secrets + real D1 id) |
+| BotFather bot + webhook + Menu Button URL | Not done |
+| CI deploy + migrations on push | Template only |
+
+## Technical shape
 
 ```text
-Telegram ──webhook──► Worker (src/)
-                         ├── validate update + member access
-                         ├── minimal bot handlers (menu, webhook)
-                         ├── Mini App static assets + API
-                         └── D1 (members, habits, check_ins, …)
+Telegram ──webhook──► Worker (src/index.ts)
+                         ├── POST /webhook/telegram
+                         ├── /api/* JSON (Mini App)
+                         ├── ASSETS → public/ (Vite build from app/)
+                         ├── cron hourly → daily summary at GROUP_SUMMARY_LOCAL_TIME
+                         └── D1
 ```
 
-### Worker surface (draft routes)
+### Routes
 
 | Route | Purpose |
 |-------|---------|
 | `POST /webhook/telegram` | Bot updates |
-| `GET/POST /api/...` | Mini App or future REST (auth via Telegram initData) |
-| `GET /health` | Health check for CI/monitoring |
+| `POST /api/session` | Register member |
+| `GET /api/board` | Group board + streaks |
+| `POST /api/habits` | Create habit |
+| `DELETE /api/habits/:id` | Archive habit |
+| `PUT /api/check-ins` | Set done/not-done for today |
+| `GET /api/i18n` | English strings JSON |
+| `GET /health` | Health check |
 
-### D1 tables (draft — names only)
+### Copy maintenance
 
-- `members` — telegram_user_id, display_name, joined_at (no per-user timezone; use group setting)
-- `habits` — owner_member_id, title, schedule_json, archived_at (visibility not needed — all shared in group)
-- `check_ins` — habit_id, member_id, period_key (date or week), status, payload_json, created_at
+1. Edit `locales/en.json` (`app.*` for the Mini App, `bot.*` for Telegram).
+2. Use dotted keys and `{placeholders}` for interpolation.
+3. Run `npm run build:app` so `public/locales` stays in sync for static serving.
+4. Server-side: `t(key, vars)` in `src/i18n/index.ts`.
 
-**Open:** Shared habits vs one row per member? Normalization for schedules?
+## Conventions
 
-### CI/CD
-
-- **CI:** install, typecheck, lint (when added) on every PR.
-- **CD:** `wrangler deploy` + `d1 migrations apply --remote` on merge to default branch; secrets in GitHub.
-
-## Conventions (for future code)
-
-- **Commits:** `feat|docs|ci|chore|style|refactor: <short description>` (Conventional Commits subset; no scope required).
+- **Commits:** `feat|docs|ci|chore|style|refactor: <short description>`
 - TypeScript on the Worker; strict `tsconfig`.
-- SQL migrations only under `migrations/`; never hand-edit production schema without a migration.
-- Small modules: `telegram/`, `db/`, `auth/`, `habits/` under `src/` when we start.
-- Prefer explicit error types and logging safe for Workers (no PII in logs).
-
-## Open product questions
-
-1. **Day streak vs habit streak** — exact rules when a member has multiple habits (all must pass vs any)?
-2. Streak misses — break immediately, or grace days per week?
-3. Partial completions — count toward streak or not?
-4. Bot posting daily summaries in the group chat — wanted or app-only?
-5. UI languages — English only, Persian, or both?
-6. Honor system only, or photo proof later?
+- SQL migrations only under `migrations/`.
+- Mini App source in `app/`; build output in `public/` (do not edit `public/` by hand).
+- Worker config: **`wrangler.jsonc`** only (not TOML); treat as source of truth per [Cloudflare docs](https://developers.cloudflare.com/workers/wrangler/configuration/).
 
 ## How agents should work here
 
 1. Read this file and `README.md` before implementing.
 2. Do not widen scope to public multi-tenant without updating **Hard constraints**.
-3. Propose schema and UX changes in PR descriptions or by editing this file first when logic is ambiguous.
-4. Minimize diff scope; match existing structure once code exists.
+3. Add product rule changes here before coding ambiguous behavior.
+4. Minimize diff scope.
 
 ## Changelog (decisions)
 
 | Date | Decision |
 |------|----------|
-| 2025-12-16 | Repo scaffold: Worker + D1 + `public/` + GitHub CI skeleton; no bot, no app code. |
-| 2025-12-16 | Product: one Telegram group; Mini App day one (no command-based habit CRUD); full mutual visibility; streaks (day + per-habit); `GROUP_TIMEZONE` default `Asia/Tehran`. |
+| 2025-12-16 | Repo scaffold: Worker + D1 + `public/` + GitHub CI skeleton. |
+| 2025-12-16 | Product: one Telegram group; Mini App day one; full visibility; `GROUP_TIMEZONE` default `Asia/Tehran`. |
+| 2025-12-16 | Streaks: good day = all habits done; habit miss resets; done/not-done only; 17:00 group summary; en/fa i18n via `locales/`. |
+| 2025-12-16 | Implementation: schema, API, Mini App shell, summary cron, streak domain logic. |
+| 2026-12-16 | Mini App UI: dark mode only (permanent); language toggle replaces theme switch (EN/FA). |
+| 2026-12-16 | Product: English-only UI and bot copy; bilingual support removed. |

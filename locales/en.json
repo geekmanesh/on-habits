@@ -1,0 +1,33 @@
+{
+  "app": {
+    "title": "On Habits",
+    "loading": "Loading…",
+    "today": "Today",
+    "myHabits": "My habits",
+    "group": "Group",
+    "addHabit": "Add habit",
+    "renameHabit": "Rename habit",
+    "habitTitle": "Habit name",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleteHabitConfirm": "Delete this habit? This cannot be undone.",
+    "done": "Done",
+    "notDone": "Not done",
+    "dayStreak": "Day streak",
+    "habitStreak": "Habit streak",
+    "openInTelegram": "Open from Telegram: @onhabits_bot or /habits in your group.",
+    "noHabits": "No habits yet. Add your first one.",
+    "habitsProgress": "{done}/{total} habits today"
+  },
+  "bot": {
+    "openApp": "Open habits",
+    "groupWelcome": "Tap the button below to track habits. In group chats Telegram does not show the bot menu bar — use this button or send /habits.",
+    "privateWelcome": "You can use the menu button below the input, or tap Open habits.",
+    "openInGroup": "This bot is for our group. Open the group and send /habits, or tap the app button there.",
+    "webappUrlMissing": "App URL is not configured (WEBAPP_URL on the Worker).",
+    "summaryTitle": "Daily habits ({date})",
+    "summaryLine": "{name}: {done}/{total} — day streak {dayStreak}",
+    "summaryFooter": "Open the app for details."
+  }
+}

@@ -1,0 +1,473 @@
+:root {
+  --font: "Inter", system-ui, sans-serif;
+  color-scheme: dark;
+  --bg: var(--tg-theme-bg-color, #121214);
+  --text: var(--tg-theme-text-color, #f4f4f5);
+  --hint: var(--tg-theme-hint-color, #a1a1aa);
+  --accent: var(--tg-theme-button-color, #3b82f6);
+  --accent-text: var(--tg-theme-button-text-color, #fff);
+  --card: color-mix(in srgb, var(--text) 6%, var(--bg));
+  --fire: #ff9600;
+  --fire-hot: #ffc800;
+  --fire-muted: #71717a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.app {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 2rem;
+  touch-action: pan-y;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.streak-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0.25rem;
+  padding: 0.5rem 1rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--fire) 10%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--fire) 22%, transparent);
+}
+
+.streak-top:not(.is-zero) .streak-top__fire {
+  filter: drop-shadow(0 0 8px rgba(255, 150, 0, 0.55));
+}
+
+.streak-top__count {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--fire-muted);
+}
+
+.streak-top:not(.is-zero) .streak-top__count {
+  color: var(--fire-hot);
+}
+
+.streak-top__label {
+  font-size: 0.9rem;
+  color: var(--hint);
+  font-weight: 600;
+}
+
+.icon-fire {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.icon-fire--muted {
+  filter: grayscale(1) brightness(0.65);
+  opacity: 0.75;
+}
+
+.streak-top__fire {
+  line-height: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0 0.75rem;
+}
+
+.tab {
+  flex: 1;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+}
+
+.tab.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.panel-swipe {
+  overflow: hidden;
+  touch-action: pan-y;
+  margin: 0 -0.15rem;
+}
+
+.panel-swipe__track {
+  display: flex;
+  will-change: transform;
+  transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.panel-swipe__track.is-dragging {
+  transition: none;
+}
+
+.panel-page {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  padding: 0 0.15rem;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.card-title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.member-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.habit-row--mine + .habit-row--mine,
+.habit-row--mine + .habit-row--composer,
+.habit-row--composer + .habit-row--mine,
+.habit-row--mine + .habit-row--add,
+.habit-row--composer + .habit-row--add,
+.habit-row + .habit-row--add {
+  margin-top: 0.35rem;
+}
+
+.habits-card > .habit-row--add {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.habit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+}
+
+.habit-row--add {
+  width: 100%;
+  justify-content: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: var(--hint);
+  text-align: center;
+}
+
+.habit-row--add:hover,
+.habit-row--add:focus-visible {
+  color: var(--accent);
+}
+
+.habit-add-label {
+  font-weight: 600;
+}
+
+.habit-row--mine {
+  padding: 0.35rem 0.45rem;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--text) 4%, var(--bg));
+}
+
+.habit-name-btn {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0.35rem;
+}
+
+.habit-name-btn:hover,
+.habit-name-btn:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.habit-row--composer {
+  margin: 0.15rem 0;
+  padding: 0.4rem 0.45rem 0.4rem 0.65rem;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--text) 5%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.habit-composer-input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0.3rem 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.habit-composer-input::placeholder {
+  color: var(--hint);
+  font-weight: 400;
+}
+
+.habit-composer-input:focus {
+  outline: none;
+}
+
+.habit-composer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.btn-composer-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  min-width: 0;
+  padding: 0;
+  border-radius: 0.55rem;
+  flex-shrink: 0;
+}
+
+.btn-composer-icon .composer-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  display: block;
+}
+
+
+.habit-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.habit-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.habit-streak:not(.habit-streak--zero) .icon-fire {
+  filter: drop-shadow(0 0 3px rgba(255, 150, 0, 0.45));
+}
+
+.habit-streak__num {
+  min-width: 1ch;
+  color: var(--fire-hot);
+}
+
+.habit-streak--zero .habit-streak__num {
+  color: var(--fire-muted);
+}
+
+.habit-row--group {
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  margin: 0.2rem 0;
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+}
+
+.habit-row--group.habit-row--pending {
+  background: color-mix(in srgb, var(--text) 5%, var(--card));
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.streak {
+  font-size: 0.8rem;
+  color: var(--hint);
+  margin-bottom: 0.35rem;
+}
+
+.btn {
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  cursor: pointer;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+}
+
+.btn.done-off {
+  opacity: 0.55;
+}
+
+.btn-habit-toggle {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-width: 7.5rem;
+  text-align: center;
+}
+
+.btn.btn-composer-icon {
+  padding: 0;
+}
+
+.btn.btn-composer-save {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.btn.btn-composer-delete {
+  background: #dc2626;
+  color: #fff;
+}
+
+.btn.btn-composer-delete:active {
+  background: #b91c1c;
+}
+
+.confirm-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  animation: confirm-dialog-in 0.2s ease;
+}
+
+@keyframes confirm-dialog-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.confirm-dialog__backdrop {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  cursor: default;
+  background: color-mix(in srgb, #000 62%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.confirm-dialog__card {
+  position: relative;
+  width: 100%;
+  max-width: 20rem;
+  margin: 0;
+  padding: 1.15rem 1.15rem 1rem;
+  border-radius: 0.85rem;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  box-shadow: 0 20px 50px color-mix(in srgb, #000 50%, transparent);
+  animation: confirm-card-in 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+@keyframes confirm-card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.confirm-dialog__title {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.confirm-dialog__message {
+  margin: 0 0 1.1rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--hint);
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.confirm-dialog__btn {
+  flex: 1;
+  padding: 0.55rem 0.75rem;
+  font-weight: 600;
+  border-radius: 0.55rem;
+}
+
+.confirm-dialog__btn--cancel {
+  background: color-mix(in srgb, var(--text) 9%, var(--bg));
+  color: var(--text);
+}
+
+.confirm-dialog__btn--confirm {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.confirm-dialog__btn--danger {
+  background: #dc2626;
+  color: #fff;
+}
+
+.confirm-dialog__btn--danger:active {
+  background: #b91c1c;
+}

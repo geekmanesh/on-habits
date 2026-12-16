@@ -1,0 +1,37 @@
+{
+	// Source of truth for Worker config: https://developers.cloudflare.com/workers/wrangler/configuration/
+	"name": "on-habits",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-12-01",
+	"observability": {
+		"enabled": true,
+	},
+	// Omit database_id on first deploy — Wrangler 4.45+ can provision D1 and write the id back (JSONC only).
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "on-habits",
+			"database_id": "397b033b-743a-45de-ace6-284c2c704bde"
+		}
+	],
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+	},
+	"triggers": {
+		"crons": [
+			"0 * * * *"
+		],
+	},
+	"vars": {
+		"GROUP_TIMEZONE": "Asia/Tehran",
+		"GROUP_SUMMARY_LOCAL_TIME": "17:00",
+		"WEBAPP_URL": "https://on-habits.geekmanesh.workers.dev"
+	},
+	"secrets": {
+		"required": [
+			"TELEGRAM_BOT_TOKEN",
+			"TELEGRAM_GROUP_CHAT_ID"
+		],
+	},
+}
