@@ -119,19 +119,3 @@ export async function buildGroupBoard(
 
   return boards;
 }
-
-export type SummaryLine = { name: string; done: number; total: number; dayStreak: number };
-
-export async function summaryLines(
-  db: D1Database,
-  timeZone: string,
-  now: Date = new Date(),
-): Promise<SummaryLine[]> {
-  const board = await buildGroupBoard(db, timeZone, now);
-  return board.map((b) => ({
-    name: b.displayName,
-    done: b.today.done,
-    total: b.today.total,
-    dayStreak: b.dayStreak,
-  }));
-}

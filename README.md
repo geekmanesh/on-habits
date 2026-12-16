@@ -67,7 +67,6 @@ See **[docs/SETUP.md](./docs/SETUP.md)** for production Telegram + Cloudflare se
 | D1 `database_id` | `wrangler.jsonc` | Auto-written on first deploy, or from `wrangler d1 create` |
 | `TELEGRAM_GROUP_CHAT_ID` | Wrangler secret / `.dev.vars` | Only this group may use the app |
 | `GROUP_TIMEZONE` | `wrangler.jsonc` `vars` | IANA zone (default `Asia/Tehran`) |
-| `GROUP_SUMMARY_LOCAL_TIME` | `wrangler.jsonc` `vars` | Daily post `HH:mm` (default `17:00`) |
 ## Copy
 
 Edit `locales/en.json`. Rebuild with `npm run build:app` before deploy.

@@ -48,7 +48,7 @@ Help a **fixed friend group** build and maintain habits via a **Telegram Mini Ap
 ### Time & copy
 
 - **One group timezone** (`GROUP_TIMEZONE`, default `Asia/Tehran`) for `day_key`, streaks, and summary time.
-- **Daily summary** at `GROUP_SUMMARY_LOCAL_TIME` (default `17:00`) in that timezone. Cron runs hourly UTC; Worker checks local hour:minute (works for any IANA zone).
+- **Group summary** every **6 hours** from midnight in `GROUP_TIMEZONE` (00:00, 06:00, 12:00, 18:00): each member’s habits with ✅/❌ and optional habit emoji. Cron wakes every 30 minutes UTC; Worker checks local hour (works for IANA zones with :00 or :30 UTC offset).
 - **English only.** Source of truth: `locales/en.json`. Worker and Mini App use the same file; Mini App loads `GET /api/i18n` (or bundled copy under `public/locales` after build).
 
 ### Mini App UI (decided)
@@ -85,7 +85,7 @@ Telegram ──webhook──► Worker (src/index.ts)
                          ├── POST /webhook/telegram
                          ├── /api/* JSON (Mini App)
                          ├── ASSETS → public/ (Vite build from app/)
-                         ├── cron hourly → daily summary at GROUP_SUMMARY_LOCAL_TIME
+                         ├── cron */30 → group summary at 00/06/12/18 GROUP_TIMEZONE
                          └── D1
 ```
 
@@ -134,3 +134,4 @@ Telegram ──webhook──► Worker (src/index.ts)
 | 2025-12-16 | Implementation: schema, API, Mini App shell, summary cron, streak domain logic. |
 | 2026-12-16 | Mini App UI: dark mode only (permanent); language toggle replaces theme switch (EN/FA). |
 | 2026-12-16 | Product: English-only UI and bot copy; bilingual support removed. |
+| 2026-12-16 | Group summary every 6h from midnight GROUP_TIMEZONE; per-habit ✅/❌ in Telegram. |

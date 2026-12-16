@@ -21,6 +21,15 @@ export function groupLocalHm(now: Date, timeZone: string): string {
   return `${hour}:${minute}`;
 }
 
+export function groupLocalHourMinute(
+  now: Date,
+  timeZone: string,
+): { hour: number; minute: number } {
+  const local = groupLocalHm(now, timeZone);
+  const [hour, minute] = local.split(":").map(Number);
+  return { hour, minute };
+}
+
 export function parseHm(hm: string): { hour: number; minute: number } | null {
   const m = /^(\d{1,2}):(\d{2})$/.exec(hm.trim());
   if (!m) return null;

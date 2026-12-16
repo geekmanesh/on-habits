@@ -26,8 +26,8 @@
     "privateWelcome": "You can use the menu button below the input, or tap Open habits.",
     "openInGroup": "This bot is for our group. Open the group and send /habits, or tap the app button there.",
     "webappUrlMissing": "App URL is not configured (WEBAPP_URL on the Worker).",
-    "summaryTitle": "Daily habits ({date})",
-    "summaryLine": "{name}: {done}/{total} — day streak {dayStreak}",
-    "summaryFooter": "Open the app for details."
+    "summaryTitle": "📋 {date} · {time}",
+    "summaryNoHabits": "— no habits",
+    "summaryFooter": "Open the app to check in."
   }
 }
