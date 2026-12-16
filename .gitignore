@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+.wrangler/
+
+# Secrets & local env
+.dev.vars
+.env
+.env.*
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Editor (optional local)
+.idea/
+*.swp
+
+# Test / coverage (when added)
+coverage/

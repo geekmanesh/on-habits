@@ -1,0 +1,17 @@
+{
+  "name": "on-habits",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Private Telegram habit tracker for a friends group — Cloudflare Worker + D1",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply on-habits --local",
+    "db:migrate:remote": "wrangler d1 migrations apply on-habits --remote",
+    "typecheck": "tsc --noEmit",
+    "lint": "echo \"Lint not configured yet\""
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,24 @@
+# Cloudflare Workers + D1 — bind IDs and names are filled in when you create resources.
+# Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
+
+name = "on-habits"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "on-habits"
+# database_id = "<CREATE_IN_DASHBOARD_OR_wrangler_d1_create>"
+
+# Static frontend (Telegram Mini App or simple dashboard) — enable when you add assets.
+# [assets]
+# directory = "./public"
+# binding = "ASSETS"
+
+# Secrets (set via `wrangler secret put`, not in git):
+# TELEGRAM_BOT_TOKEN
+
+[vars]
+GROUP_TIMEZONE = "Asia/Tehran"
+
+# TELEGRAM_GROUP_CHAT_ID = "-100xxxxxxxxxx"
