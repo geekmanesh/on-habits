@@ -2,6 +2,7 @@
   "name": "on-habits",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Private Telegram habit tracker for a friends group — Cloudflare Worker + D1",
   "scripts": {
     "dev": "concurrently -k -n worker,ui -c blue,green \"npm run dev:worker\" \"npm run dev:ui\"",

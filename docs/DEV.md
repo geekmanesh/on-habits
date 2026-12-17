@@ -1,5 +1,7 @@
 # Local development
 
+> **Contributor hub:** [CONTRIBUTING.md](./CONTRIBUTING.md) — dev, build, deploy, CI, and releases.
+
 ## UI only — no bot token, no Worker (fastest)
 
 **Inter** is bundled under `app/fonts/` — no Google Fonts or other CDN. For layout, dark UI, and UX:

@@ -148,7 +148,7 @@ interfaces ──► application ──► domain ◄── infrastructure (impl
 
 ## How agents should work here
 
-1. Read this file and `README.md` before implementing.
+1. Read this file, `README.md`, and `docs/CONTRIBUTING.md` before implementing.
 2. Do not widen scope to public multi-tenant without updating **Hard constraints**.
 3. Add product rule changes here before coding ambiguous behavior.
 4. Minimize diff scope.

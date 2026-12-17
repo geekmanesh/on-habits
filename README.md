@@ -1,95 +1,68 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
-  <img alt="On Habits" src="docs/logo-light.png" height="48">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
+    <img alt="On Habits" src="docs/logo-light.png" height="48">
+  </picture>
+</p>
 
-# on-habits
+<h3 align="center">Daily habits &amp; streaks for one Telegram group — Mini App on a Cloudflare Worker + D1, free to run ($0).</h3>
 
-Open-source Telegram **Mini App** for a **single group** to track habits and see each other’s **day streaks** and **habit streaks**. Your deployment is private to one Telegram group; the codebase is fork-friendly (configurable group chat and timezone).
+On Habits is an open-source Telegram **Mini App** for a **single friend group**: each person adds daily habits, checks in (done / not done), and sees everyone’s habits plus **day streaks** and **per-habit streaks** on a shared board. The bot opens the app, handles webhooks, and posts a periodic habit summary in the group.
 
-**This instance:** ~3 people, one group, timezone default `Asia/Tehran` (override via `GROUP_TIMEZONE`).
+One deployment = one configured Telegram group (not multi-tenant). Fork the repo, set your group id and timezone, and run on Cloudflare’s free tier.
 
-**Status:** Worker API, D1 schema, and Mini App shell are in place. Follow **[docs/SETUP.md](./docs/SETUP.md)** to create D1, the Telegram bot, and deploy.
+## Overview
 
-## Stack
+| | |
+|--|--|
+| **Users** | Everyone in one Telegram group |
+| **UI** | Dark-only Mini App (my habits + group board, swipe between tabs) |
+| **Streaks** | “Good day” when all your habits are done; one miss resets a habit streak |
+| **Summaries** | Group message at 23:58, 06:00, 12:00, and 18:00 in `GROUP_TIMEZONE` (default `Asia/Tehran`) |
+| **Stack** | Cloudflare Worker + D1, Vite Mini App, Telegram Bot API webhook |
 
-| Layer | Technology |
-|--------|------------|
-| Runtime / API | [Cloudflare Workers](https://developers.cloudflare.com/workers/) |
-| Database | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite at the edge) |
-| Frontend | Telegram [Mini App](https://core.telegram.org/bots/webapps) in `public/` — primary UI (not bot commands for habits) |
-| Bot platform | [Telegram Bot API](https://core.telegram.org/bots/api) (webhook → Worker) |
-| Source & CI | GitHub repository; GitHub Actions (deploy wiring commented until secrets exist) |
+## Getting started (deploy)
 
-## Repository layout
+You need Node 20+, a [Cloudflare](https://dash.cloudflare.com/) account, and a bot from [@BotFather](https://t.me/BotFather).
 
-```text
-on-habits/
-├── .github/workflows/   # CI (and future CD to Cloudflare)
-├── migrations/          # D1 SQL migrations (wrangler d1 migrations)
-├── app/                 # Mini App source (Vite → public/)
-├── locales/             # English strings (shared with Worker)
-├── public/              # Built Mini App (generated)
-├── src/                 # Worker (layered: domain, application, infrastructure, interfaces)
-├── AGENTS.md            # Product rules, domain model, open questions (for humans + agents)
-├── wrangler.jsonc       # Worker + D1 + assets (CF-recommended config)
-├── docs/SETUP.md        # Step-by-step Cloudflare + Telegram setup
-├── package.json
-└── tsconfig.json
-```
+1. **Clone and install**
+   ```bash
+   git clone https://github.com/geekmanesh/on-habits.git
+   cd on-habits
+   npm install
+   npx wrangler login
+   ```
 
-## Prerequisites (for later)
+2. **Telegram bot** — `/newbot` in BotFather; save the **token**. Add the bot to your **group** and read the group **chat id** (e.g. forward a group message to [@userinfobot](https://t.me/userinfobot); supergroups usually look like `-100…`).
 
-- [Node.js](https://nodejs.org/) 20+
-- [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/install-and-update/) (`npm i -g wrangler` or use `npx wrangler`)
-- Cloudflare account with Workers and D1 enabled
-- GitHub repo connected for CI/CD
-- Telegram bot token from [@BotFather](https://t.me/BotFather) (not set up yet)
+3. **Secrets** (production)
+   ```bash
+   npx wrangler secret put TELEGRAM_BOT_TOKEN
+   npx wrangler secret put TELEGRAM_GROUP_CHAT_ID
+   ```
 
-## Local development
+4. **Deploy** (builds the Mini App and publishes the Worker; first deploy can auto-create D1 — commit `database_id` in `wrangler.jsonc` if Wrangler writes it back)
+   ```bash
+   npm run deploy
+   npm run db:migrate:remote
+   ```
 
-See **[docs/DEV.md](./docs/DEV.md)** for fast UI iteration (`npm run dev` + Vite HMR, no deploy each time).
+5. **Mini App URL** — In `wrangler.jsonc` → `vars`, set `WEBAPP_URL` to your Worker HTTPS origin (same host as `/health`, no trailing slash). Optionally set `TELEGRAM_STARTAPP_URL` to `https://t.me/<YourBotUsername>?startapp`. Redeploy: `npm run deploy`.
 
-See **[docs/SETUP.md](./docs/SETUP.md)** for production Telegram + Cloudflare setup. Short version:
+6. **Webhook**
+   ```bash
+   curl "https://api.telegram.org/bot<TOKEN>/setWebhook" \
+     -d "url=https://<your-worker-host>/webhook/telegram"
+   ```
 
-1. `npm install` and `npx wrangler login`
-2. `cp .dev.vars.example .dev.vars` — bot token and group chat id
-3. `npm run db:migrate:local` then `npm run dev`
-4. After deploy — Mini App URL and webhook in BotFather (details in SETUP.md)
+7. **Try it** — In the group, send `/habits` or `/start` and tap **Open habits**. Each member must open the app once so their row appears on the board.
 
-## Releases
+Local UI without Telegram: `npm run dev:ui` → http://localhost:5173 (mock data). For full setup, env vars, CI, and releases, see **[docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md)**.
 
-The default branch is `main`. To publish a version:
+## Contributing
 
-1. Add a `## [vX.Y.Z]` section to [CHANGELOG.md](./CHANGELOG.md) and set the same version in `package.json`.
-2. Commit that on `main`.
-3. Push an annotated tag: `git tag -a vX.Y.Z -m "vX.Y.Z"` then `git push origin vX.Y.Z`.
-
-GitHub Actions typechecks, tests, builds the Mini App, and publishes a GitHub Release whose notes are that changelog section.
-
-## Deployment (outline)
-
-1. Configure GitHub secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
-2. Uncomment the deploy job in `.github/workflows/ci.yml` (or add a dedicated `deploy.yml`).
-3. `wrangler secret put TELEGRAM_BOT_TOKEN` on the production Worker.
-4. Register webhook URL with Telegram after deploy.
-
-## Configuration & secrets
-
-| Name | Where | Notes |
-|------|--------|--------|
-| `TELEGRAM_BOT_TOKEN` | Wrangler secret / `.dev.vars` | From BotFather |
-| D1 `database_id` | `wrangler.jsonc` | Auto-written on first deploy, or from `wrangler d1 create` |
-| `TELEGRAM_GROUP_CHAT_ID` | Wrangler secret / `.dev.vars` | Only this group may use the app |
-| `GROUP_TIMEZONE` | `wrangler.jsonc` `vars` | IANA zone (default `Asia/Tehran`) |
-## Copy
-
-Edit `locales/en.json`. Rebuild with `npm run build:app` before deploy.
-
-## Docs for collaborators
-
-- **[AGENTS.md](./AGENTS.md)** — intended features, business logic, constraints, and decisions still to make. Start there before implementing.
+Developers and contributors: setup, local dev, build, deploy, CI/CD, releases, and tests are documented in **[docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md)**. Product rules and domain behaviour live in **[AGENTS.md](./AGENTS.md)**.
 
 ## License
 
-Private personal project; no public license unless you add one.
+This project is released under the [MIT License](./LICENSE). Inter UI files in `app/fonts/inter/` are under the [SIL Open Font License](./app/fonts/inter/LICENSE).

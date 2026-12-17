@@ -1,5 +1,7 @@
 # Setup: Cloudflare Worker + D1 + Telegram Mini App
 
+> **Contributor hub:** [CONTRIBUTING.md](./CONTRIBUTING.md) — overview and links back here for full Telegram/Cloudflare steps.
+
 Follow this once per deployment. Config lives in **`wrangler.jsonc`** (Cloudflare’s recommended format for new projects; supports automatic D1 provisioning and config write-back).
 
 ## 1. Cloudflare account & Wrangler
