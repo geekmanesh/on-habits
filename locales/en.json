@@ -27,6 +27,8 @@
     "openInGroup": "This bot is for our group. Open the group and send /habits, or tap the app button there.",
     "webappUrlMissing": "App URL is not configured (WEBAPP_URL on the Worker).",
     "summaryTitle": "📋 {date} · {time}",
+    "summaryMember": "{name} 🔥 {streak}",
+    "summaryMemberCold": "{name} 🪵",
     "summaryNoHabits": "— no habits",
     "summaryAppLink": "Mark your habits — keep the streak alive!"
   }

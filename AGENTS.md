@@ -48,7 +48,7 @@ Help a **fixed friend group** build and maintain habits via a **Telegram Mini Ap
 ### Time & copy
 
 - **One group timezone** (`GROUP_TIMEZONE`, default `Asia/Tehran`) for `day_key`, streaks, and summary time.
-- **Group summary** four times per day in `GROUP_TIMEZONE`: **23:58** (end-of-day recap—avoids 00:00 when `day_key` just rolled and check-ins look empty), **06:00**, **12:00**, **18:00**. Each member’s habits with ✅/❌ and optional habit emoji. Cron wakes **every minute** UTC; Worker matches local hour+minute (needed for the :58 slot).
+- **Group summary** four times per day in `GROUP_TIMEZONE`: **23:58** (end-of-day recap—avoids 00:00 when `day_key` just rolled and check-ins look empty), **06:00**, **12:00**, **18:00**. Each member’s name is followed by **🔥** and their **day streak** (or **🪵** when the streak is 0), then their habits with ✅/❌ and optional habit emoji. Cron wakes **every minute** UTC; Worker matches local hour+minute (needed for the :58 slot).
 - **English only.** Source of truth: `locales/en.json`. Worker and Mini App use the same file; Mini App loads `GET /api/i18n` (or bundled copy under `public/locales` after build).
 
 ### Mini App UI (decided)
@@ -166,3 +166,4 @@ interfaces ──► application ──► domain ◄── infrastructure (impl
 | 2026-12-17 | End-of-day summary at 23:58 GROUP_TIMEZONE (not 00:00); 1-minute cron for :58 trigger. |
 | 2026-12-17 | Worker refactor: layered architecture + DDD under `src/` (domain / application / infrastructure / interfaces). |
 | 2026-12-17 | Streaks walk every calendar day; archived habits stay in history; undone today does not wipe a finished streak. |
+| 2026-12-17 | Group summary shows each member’s day streak as 🔥 next to their name, or 🪵 when the streak is 0. |

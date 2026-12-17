@@ -6,7 +6,7 @@ import {
   groupLocalHm,
   groupLocalHourMinute,
 } from "../../domain/calendar/day-key";
-import type { HabitTodayView } from "../../domain/services/group-board";
+import type { HabitTodayView, MemberBoardView } from "../../domain/services/group-board";
 import { t } from "../../infrastructure/i18n";
 import { sendMessage } from "../../infrastructure/telegram/bot-api";
 
@@ -27,11 +27,46 @@ function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+function formatMemberHeader(member: MemberBoardView): string {
+  const name = escapeHtml(member.displayName);
+  if (member.dayStreak === 0) return t("bot.summaryMemberCold", { name });
+  return t("bot.summaryMember", { name, streak: member.dayStreak });
+}
+
 function formatHabitLine(h: HabitTodayView): string {
   const mark = h.done ? "✅" : "❌";
   const title = escapeHtml(h.title);
   const label = h.emoji ? `${h.emoji} ${title}` : title;
   return `  ${mark} ${label}`;
+}
+
+/** Telegram HTML body for one group summary. Members are already board-sorted. */
+export function formatGroupSummary(
+  members: MemberBoardView[],
+  date: string,
+  time: string,
+  appLinkHtml = "",
+): string {
+  const blocks: string[] = [t("bot.summaryTitle", { date, time }), ""];
+
+  for (const member of members) {
+    blocks.push(formatMemberHeader(member));
+    if (member.habits.length === 0) {
+      blocks.push(`  ${t("bot.summaryNoHabits")}`);
+    } else {
+      for (const h of member.habits) {
+        blocks.push(formatHabitLine(h));
+      }
+    }
+    blocks.push("");
+  }
+
+  if (appLinkHtml) {
+    blocks.push("");
+    blocks.push(appLinkHtml);
+  }
+
+  return blocks.join("\n");
 }
 
 function formatAppLink(env: Env): string {
@@ -52,27 +87,9 @@ export async function postGroupSummary(env: Env, now: Date = new Date()): Promis
   const time = groupLocalHm(now, env.GROUP_TIMEZONE);
   const { members: board } = await getGroupBoard(ctx, now);
 
-  const blocks: string[] = [t("bot.summaryTitle", { date, time }), ""];
+  const text = formatGroupSummary(board, date, time, formatAppLink(env));
 
-  for (const member of board) {
-    blocks.push(escapeHtml(member.displayName));
-    if (member.habits.length === 0) {
-      blocks.push(`  ${t("bot.summaryNoHabits")}`);
-    } else {
-      for (const h of member.habits) {
-        blocks.push(formatHabitLine(h));
-      }
-    }
-    blocks.push("");
-  }
-
-  const appLink = formatAppLink(env);
-  if (appLink) {
-    blocks.push("");
-    blocks.push(appLink);
-  }
-
-  await sendMessage(env.TELEGRAM_BOT_TOKEN, env.TELEGRAM_GROUP_CHAT_ID, blocks.join("\n"), {
+  await sendMessage(env.TELEGRAM_BOT_TOKEN, env.TELEGRAM_GROUP_CHAT_ID, text, {
     parseMode: "HTML",
   });
 }
