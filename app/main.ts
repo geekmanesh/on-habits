@@ -2,7 +2,7 @@ import "./fonts.css";
 import { applyPanelTabOffset, bindPanelSwipe, type AppTab } from "./panel-swipe";
 import { dayStreakCampfireSvg, fireStreakBadge } from "./fire";
 import { showConfirmDialog } from "./confirm-dialog";
-import { checkIconSvg, trashIconSvg } from "./icons";
+import { checkIconSvg, logoOSvg, trashIconSvg } from "./icons";
 import { MOCK_MEMBER_ID, mockBoard, mockMessages } from "./mock";
 import type { MemberBoard } from "./types";
 
@@ -136,7 +136,11 @@ function ensurePanelSwipe() {
 }
 
 function bindChrome() {
-  document.getElementById("title")!.textContent = t("title");
+  const title = document.getElementById("title")!;
+  const label = t("title");
+  const rest = /^[Oo]/.test(label) ? label.slice(1) : label;
+  title.setAttribute("aria-label", label);
+  title.innerHTML = `${logoOSvg()}<span class="logo__text">${escapeAttr(rest)}</span>`;
   const me = myPanel();
   updateStreakTop(me?.dayStreak ?? 0);
 

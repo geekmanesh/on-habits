@@ -37,9 +37,21 @@ body {
 }
 
 .header h1 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.02em;
   font-size: 1.25rem;
   font-weight: 700;
   margin: 0;
+  line-height: 1;
+}
+
+.logo__o {
+  /* Lucide’s arrows sit inside the viewBox, so the box is larger than a cap-height O. */
+  width: 1.15em;
+  height: 1.15em;
+  display: block;
+  flex: none;
 }
 
 .streak-top {
