@@ -5,6 +5,7 @@ export type HabitRow = {
   emoji: string | null;
   schedule_json: string;
   archived_at: string | null;
+  created_at: string;
 };
 
 export async function listActiveHabitsForMember(
@@ -13,7 +14,7 @@ export async function listActiveHabitsForMember(
 ): Promise<HabitRow[]> {
   const { results } = await db
     .prepare(
-      `SELECT id, member_id, title, emoji, schedule_json, archived_at
+      `SELECT id, member_id, title, emoji, schedule_json, archived_at, created_at
        FROM habits
        WHERE member_id = ? AND archived_at IS NULL
        ORDER BY id`,
@@ -26,7 +27,7 @@ export async function listActiveHabitsForMember(
 export async function listAllActiveHabits(db: D1Database): Promise<HabitRow[]> {
   const { results } = await db
     .prepare(
-      `SELECT id, member_id, title, emoji, schedule_json, archived_at
+      `SELECT id, member_id, title, emoji, schedule_json, archived_at, created_at
        FROM habits
        WHERE archived_at IS NULL
        ORDER BY member_id, id`,
@@ -52,7 +53,7 @@ export async function createHabit(
 
   const row = await db
     .prepare(
-      `SELECT id, member_id, title, emoji, schedule_json, archived_at
+      `SELECT id, member_id, title, emoji, schedule_json, archived_at, created_at
        FROM habits
        WHERE rowid = last_insert_rowid()`,
     )
@@ -101,7 +102,7 @@ export async function getHabit(
 ): Promise<HabitRow | null> {
   return db
     .prepare(
-      `SELECT id, member_id, title, emoji, schedule_json, archived_at
+      `SELECT id, member_id, title, emoji, schedule_json, archived_at, created_at
        FROM habits WHERE id = ?`,
     )
     .bind(habitId)

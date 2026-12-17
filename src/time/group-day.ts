@@ -39,6 +39,13 @@ export function parseHm(hm: string): { hour: number; minute: number } | null {
   return { hour, minute };
 }
 
+/** Map D1/SQLite `datetime` (UTC) to a calendar day in the group timezone. */
+export function dayKeyFromStoredDatetime(stored: string, timeZone: string): string {
+  const normalized = stored.includes("T") ? stored : stored.replace(" ", "T");
+  const withTz = /Z$|[+-]\d{2}:?\d{2}$/.test(normalized) ? normalized : `${normalized}Z`;
+  return groupDayKey(new Date(withTz), timeZone);
+}
+
 /** Previous calendar day key (assumes valid YYYY-MM-DD). */
 export function previousDayKey(dayKey: string): string {
   const [y, mo, d] = dayKey.split("-").map(Number);

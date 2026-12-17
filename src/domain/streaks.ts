@@ -1,4 +1,4 @@
-import { previousDayKey } from "../time/group-day";
+import { dayKeyFromStoredDatetime, previousDayKey } from "../time/group-day";
 
 export type DayCompletion = {
   dayKey: string;
@@ -11,6 +11,22 @@ export type DayCompletion = {
 /** A good day: all due habits done (e.g. 3/3). Zero due habits → not a streak day. */
 export function isGoodDay(c: DayCompletion): boolean {
   return c.due > 0 && c.done === c.due;
+}
+
+/** Habit counts toward a calendar day only after creation and before archive (group timezone). */
+export function isHabitDueOnDay(
+  createdAt: string,
+  archivedAt: string | null,
+  dayKey: string,
+  timeZone: string,
+): boolean {
+  const firstDay = dayKeyFromStoredDatetime(createdAt, timeZone);
+  if (dayKey < firstDay) return false;
+  if (archivedAt) {
+    const archiveDay = dayKeyFromStoredDatetime(archivedAt, timeZone);
+    if (dayKey >= archiveDay) return false;
+  }
+  return true;
 }
 
 export function computeDayStreak(

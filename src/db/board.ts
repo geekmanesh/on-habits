@@ -2,6 +2,7 @@ import {
   computeDayStreak,
   computeHabitStreak,
   isGoodDay,
+  isHabitDueOnDay,
   type DayCompletion,
 } from "../domain/streaks";
 import type { MemberRow } from "./members";
@@ -26,21 +27,38 @@ export type MemberBoard = {
   habits: HabitToday[];
 };
 
-function buildDayCompletions(
-  habitIds: number[],
-  checkIns: { habit_id: number; day_key: string; done: number }[],
-): Map<string, DayCompletion> {
-  const byDay = new Map<string, DayCompletion>();
-  const habitSet = new Set(habitIds);
-  for (const ci of checkIns) {
-    if (!habitSet.has(ci.habit_id)) continue;
-    const entry = byDay.get(ci.day_key) ?? { dayKey: ci.day_key, due: habitIds.length, done: 0 };
-    if (ci.done === 1) entry.done += 1;
-    byDay.set(ci.day_key, entry);
+type CheckInRow = { habit_id: number; day_key: string; done: number };
+
+function dayCompletion(
+  habits: HabitRow[],
+  checkIns: CheckInRow[],
+  dayKey: string,
+  timeZone: string,
+): DayCompletion {
+  let due = 0;
+  let done = 0;
+  for (const h of habits) {
+    if (!isHabitDueOnDay(h.created_at, h.archived_at, dayKey, timeZone)) continue;
+    due += 1;
+    const row = checkIns.find((c) => c.habit_id === h.id && c.day_key === dayKey);
+    if (row?.done === 1) done += 1;
   }
-  for (const [day, entry] of byDay) {
-    entry.due = habitIds.length;
-    if (!entry.done) byDay.set(day, entry);
+  return { dayKey, due, done };
+}
+
+function buildDayCompletions(
+  habits: HabitRow[],
+  checkIns: CheckInRow[],
+  timeZone: string,
+): Map<string, DayCompletion> {
+  const habitIds = new Set(habits.map((h) => h.id));
+  const dayKeys = new Set<string>();
+  for (const ci of checkIns) {
+    if (habitIds.has(ci.habit_id)) dayKeys.add(ci.day_key);
+  }
+  const byDay = new Map<string, DayCompletion>();
+  for (const dayKey of dayKeys) {
+    byDay.set(dayKey, dayCompletion(habits, checkIns, dayKey, timeZone));
   }
   return byDay;
 }
@@ -75,21 +93,10 @@ export async function buildGroupBoard(
 
   for (const member of members) {
     const habits = habitsByMember.get(member.id) ?? [];
-    const habitIds = habits.map((h) => h.id);
     const checkIns = await getCheckInsForMember(db, member.id);
-    const dayCompletions = buildDayCompletions(habitIds, checkIns);
+    const dayCompletions = buildDayCompletions(habits, checkIns, timeZone);
 
-    let todayDone = 0;
-    for (const h of habits) {
-      const row = checkIns.find((c) => c.habit_id === h.id && c.day_key === todayKey);
-      if (row?.done === 1) todayDone += 1;
-    }
-
-    const todayCompletion: DayCompletion = {
-      dayKey: todayKey,
-      due: habits.length,
-      done: todayDone,
-    };
+    const todayCompletion = dayCompletion(habits, checkIns, todayKey, timeZone);
     const dayStreakEnd = isGoodDay(todayCompletion)
       ? todayKey
       : previousDayKey(todayKey);
@@ -111,11 +118,16 @@ export async function buildGroupBoard(
     boards.push({
       memberId: member.id,
       displayName: member.display_name,
-      today: { done: todayDone, total: habits.length },
+      today: { done: todayCompletion.done, total: todayCompletion.due },
       dayStreak: computeDayStreak(dayCompletions, dayStreakEnd),
       habits: habitToday,
     });
   }
+
+  boards.sort(
+    (a, b) =>
+      b.dayStreak - a.dayStreak || a.displayName.localeCompare(b.displayName),
+  );
 
   return boards;
 }

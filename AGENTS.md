@@ -57,7 +57,7 @@ Help a **fixed friend group** build and maintain habits via a **Telegram Mini Ap
 
 ### Streaks & check-ins
 
-- **Good day:** all active habits done that day.
+- **Good day:** all habits that were **due** that day are done (habits count only from `created_at` through archive; past days are not re-scored against habits added later).
 - **Habit streak:** miss once = reset (no grace days).
 - **Check-ins:** boolean done / not-done only.
 - **Schedules:** v1 daily only; extend `schedule_json` later.
