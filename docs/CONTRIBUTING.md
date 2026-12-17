@@ -16,7 +16,7 @@ For product scope, streak rules, and architecture constraints, read **[AGENTS.md
 
 ```text
 on-habits/
-├── .github/workflows/   # CI on main; release on v* tags
+├── .github/workflows/   # ci.yml, deploy.yml (v* tags), release.yml (after deploy)
 ├── app/                   # Mini App source (Vite)
 ├── docs/                  # CONTRIBUTING.md, DEV.md, SETUP.md
 ├── locales/en.json        # English copy (Worker + Mini App)
@@ -145,7 +145,7 @@ Streak and calendar tests use fixed “today” in `test/domain/support.ts`; no 
 
 ## CI/CD
 
-### Continuous integration (`.github/workflows/ci.yml`)
+### Continuous integration — `ci.yml`
 
 On every **push** and **pull request** to `main` (no production deploy):
 
@@ -156,21 +156,20 @@ On every **push** and **pull request** to `main` (no production deploy):
 
 Use this for day-to-day commits; many pushes per day do not touch Cloudflare.
 
-### Deploy and release (`.github/workflows/release.yml`)
+### Deploy — `deploy.yml`
 
-Production deploy runs **only** when you push a **version tag** (`v*`), e.g. `v0.1.1` — not on every push to `main`.
+Runs when you push a **version tag** (`v*`), e.g. `v0.1.1` — not on every push to `main`.
 
 Repository secrets (Actions):
 
 - `CLOUDFLARE_API_TOKEN` — [API token](https://dash.cloudflare.com/profile/api-tokens) with Workers + D1 edit
 - `CLOUDFLARE_ACCOUNT_ID`
 
-On tag push, the workflow:
+Steps: typecheck and test → **`npm run db:migrate:remote`** → **`npm run deploy`** (build Mini App + `wrangler deploy`).
 
-1. Typecheck and test
-2. **`npm run db:migrate:remote`** (applies pending migrations, including on a fresh D1 database)
-3. **`npm run deploy`** (build Mini App + `wrangler deploy`)
-4. Publishes a **GitHub Release** from the matching **[CHANGELOG.md](../CHANGELOG.md)** section
+### Release — `release.yml`
+
+After a successful **Deploy** run for a `v*` tag, publishes a **GitHub Release** from the matching **[CHANGELOG.md](../CHANGELOG.md)** section (`scripts/release-notes.mjs`).
 
 Commit **`database_id`** in `wrangler.jsonc` so CI always targets the same D1 ([automatic provisioning](https://developers.cloudflare.com/changelog/post/2025-10-24-automatic-resource-provisioning/) from CI does not write the id back to the repo).
 

@@ -147,14 +147,14 @@ curl "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/getWebhookInfo"
 
 ## 7. GitHub CI/CD
 
-**CI** (`.github/workflows/ci.yml`) runs on every push/PR to `main`: typecheck, test, build — no deploy.
+**CI** (`ci.yml`) runs on every push/PR to `main`: typecheck, test, build — no deploy.
 
-**Production deploy** (`.github/workflows/release.yml`) runs only when you push a version tag (`v*`). Add repository secrets:
+**Deploy** (`deploy.yml`) runs when you push a version tag (`v*`); **Release** (`release.yml`) publishes the GitHub Release after deploy succeeds. Add repository secrets:
 
 - `CLOUDFLARE_API_TOKEN` — [API token](https://dash.cloudflare.com/profile/api-tokens) with Workers + D1 edit.
 - `CLOUDFLARE_ACCOUNT_ID`
 
-The release workflow applies remote D1 migrations, then `npm run deploy`, then publishes the GitHub Release. Set Worker secrets (`TELEGRAM_*`) with `wrangler secret put` before the first tagged deploy.
+The deploy workflow applies remote D1 migrations, then `npm run deploy`. Set Worker secrets (`TELEGRAM_*`) with `wrangler secret put` before the first tagged deploy.
 
 Commit `database_id` in `wrangler.jsonc` ([automatic provisioning](https://developers.cloudflare.com/changelog/post/2025-10-24-automatic-resource-provisioning/) from CI does not write the id back to the repo).
 

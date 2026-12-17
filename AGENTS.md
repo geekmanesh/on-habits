@@ -140,7 +140,7 @@ interfaces ──► application ──► domain ◄── infrastructure (impl
 ## Conventions
 
 - **Commits:** `feat|docs|ci|chore|style|refactor: <short description>`
-- **Releases:** default branch is `main`. Add `## [vX.Y.Z]` to `CHANGELOG.md`, match `package.json` `version`, commit on `main`, then push an annotated tag `vX.Y.Z`. `.github/workflows/release.yml` publishes that tag as a GitHub Release from the changelog section.
+- **Releases:** default branch is `main`. Add `## [vX.Y.Z]` to `CHANGELOG.md`, match `package.json` `version`, commit on `main`, then push an annotated tag `vX.Y.Z`. `deploy.yml` ships to Cloudflare; `release.yml` publishes a GitHub Release from the changelog section after deploy succeeds.
 - TypeScript on the Worker; strict `tsconfig`.
 - SQL migrations only under `migrations/`.
 - Mini App source in `app/`; build output in `public/` (do not edit `public/` by hand).
