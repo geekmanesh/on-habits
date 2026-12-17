@@ -140,6 +140,7 @@ interfaces ──► application ──► domain ◄── infrastructure (impl
 ## Conventions
 
 - **Commits:** `feat|docs|ci|chore|style|refactor: <short description>`
+- **Releases:** default branch is `main`. Add `## [vX.Y.Z]` to `CHANGELOG.md`, match `package.json` `version`, commit on `main`, then push an annotated tag `vX.Y.Z`. `.github/workflows/release.yml` publishes that tag as a GitHub Release from the changelog section.
 - TypeScript on the Worker; strict `tsconfig`.
 - SQL migrations only under `migrations/`.
 - Mini App source in `app/`; build output in `public/` (do not edit `public/` by hand).
@@ -167,3 +168,4 @@ interfaces ──► application ──► domain ◄── infrastructure (impl
 | 2026-12-17 | Worker refactor: layered architecture + DDD under `src/` (domain / application / infrastructure / interfaces). |
 | 2026-12-17 | Streaks walk every calendar day; archived habits stay in history; undone today does not wipe a finished streak. |
 | 2026-12-17 | Group summary shows each member’s day streak as 🔥 next to their name, or 🪵 when the streak is 0. |
+| 2026-12-17 | Default branch is `main`. Pushing a `v*` tag publishes a GitHub Release from `CHANGELOG.md`. |

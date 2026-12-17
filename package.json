@@ -1,6 +1,6 @@
 {
   "name": "on-habits",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Private Telegram habit tracker for a friends group — Cloudflare Worker + D1",
   "scripts": {

@@ -52,6 +52,16 @@ See **[docs/SETUP.md](./docs/SETUP.md)** for production Telegram + Cloudflare se
 3. `npm run db:migrate:local` then `npm run dev`
 4. After deploy — Mini App URL and webhook in BotFather (details in SETUP.md)
 
+## Releases
+
+The default branch is `main`. To publish a version:
+
+1. Add a `## [vX.Y.Z]` section to [CHANGELOG.md](./CHANGELOG.md) and set the same version in `package.json`.
+2. Commit that on `main`.
+3. Push an annotated tag: `git tag -a vX.Y.Z -m "vX.Y.Z"` then `git push origin vX.Y.Z`.
+
+GitHub Actions typechecks, tests, builds the Mini App, and publishes a GitHub Release whose notes are that changelog section.
+
 ## Deployment (outline)
 
 1. Configure GitHub secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
