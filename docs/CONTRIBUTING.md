@@ -6,7 +6,7 @@ For product scope, streak rules, and architecture constraints, read **[AGENTS.md
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) **20+**
+- [Node.js](https://nodejs.org/) **22.19+** (required by current Wrangler)
 - [Wrangler](https://developers.cloudflare.com/workers/wrangler/install-and-update/) (`npx wrangler` from this repo is enough)
 - Cloudflare account with **Workers** and **D1**
 - Telegram **bot token** ([@BotFather](https://t.me/BotFather))
