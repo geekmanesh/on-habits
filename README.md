@@ -23,7 +23,7 @@ One deployment = one configured Telegram group (not multi-tenant). Fork the repo
 
 ## Getting started (deploy)
 
-You need Node 20+, a [Cloudflare](https://dash.cloudflare.com/) account, and a bot from [@BotFather](https://t.me/BotFather).
+You need Node 22.19+, a [Cloudflare](https://dash.cloudflare.com/) account, and a bot from [@BotFather](https://t.me/BotFather).
 
 1. **Clone and install**
    ```bash

@@ -2,6 +2,22 @@
 
 Notable changes to on-habits. Each GitHub release is the matching `## [vX.Y.Z]` section, published when that tag is pushed to `main`.
 
+## [v0.1.1] - 2026-12-17
+
+Documentation, branding, and tag-based production deploy.
+
+### Added
+
+- Centered On Habits wordmark in the README (`docs/logo-light.png`, `docs/logo-dark.png`) and a refresh-icon **O** in the Mini App header.
+- [MIT License](./LICENSE) and contributor guide at [docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md); README trimmed to intro, overview, and getting started.
+- Production deploy via GitHub Actions on **`v*` tags only** (remote D1 migrations, then `npm run deploy`, then GitHub Release).
+
+### Changed
+
+- Default branch and docs use **`main`**; CI validates every push/PR without deploying to Cloudflare.
+- GitHub Actions use **Node 22.19+** for Wrangler; `package.json` `engines` updated.
+- **AGENTS.md**, **docs/DEV.md**, and **docs/SETUP.md** point contributors to `docs/CONTRIBUTING.md`.
+
 ## [v0.1.0] - 2026-12-17
 
 First release of the group's Telegram habit Mini App.

@@ -1,6 +1,6 @@
 {
   "name": "on-habits",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "license": "MIT",
   "description": "Private Telegram habit tracker for a friends group — Cloudflare Worker + D1",
