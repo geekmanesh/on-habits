@@ -13,6 +13,8 @@ export interface MemberRepository {
 }
 
 export interface HabitRepository {
+  /** Active and archived. Streak history needs archived habits for days they were due. */
+  listAll(): Promise<Habit[]>;
   listAllActive(): Promise<Habit[]>;
   listActiveForMember(memberId: number): Promise<Habit[]>;
   findById(id: number): Promise<Habit | null>;

@@ -29,7 +29,7 @@ Help a **fixed friend group** build and maintain habits via a **Telegram Mini Ap
 | **Habit** | A daily habit owned by a member (v1 schedule: `{ "type": "daily" }`). |
 | **Check-in** | Done (1) or not-done (0) for a habit on a calendar **day_key** in `GROUP_TIMEZONE`. |
 | **Good day** | All active habits for that member are **done** that day (e.g. 3/3 → counts toward **day streak**). |
-| **Day streak** | Consecutive past **good days**; today counts only when already good. In-progress today does not break the streak until the day is not good when evaluating history. |
+| **Day streak** | Consecutive **good days** walked on the calendar (not only days that have a check-in row). Today counts only when already good. An in-progress or undone today leaves the streak ending yesterday. |
 | **Habit streak** | Consecutive days a single habit is done; **one miss resets**. Display uses yesterday as the streak end if today is not done yet. |
 | **Group view** | All members see all members’ habits and both streak types. |
 
@@ -57,8 +57,9 @@ Help a **fixed friend group** build and maintain habits via a **Telegram Mini Ap
 
 ### Streaks & check-ins
 
-- **Good day:** all habits that were **due** that day are done (habits count only from `created_at` through archive; past days are not re-scored against habits added later).
-- **Habit streak:** miss once = reset (no grace days).
+- **Good day:** all habits that were **due** that day are done (from `created_at` through the day before `archived_at`). Adding a habit later does not rescore past days. Archiving does not drop those past days from history, and does not erase a miss on a day the habit was still due. No check-in row and `done = 0` are the same miss.
+- **Day streak display:** today counts only when it is already a good day. Undoing today, or leaving a habit added today not-done, keeps the streak through yesterday.
+- **Habit streak:** miss once = reset (no grace days). Same due window as the day streak. Undoing today does not wipe earlier done days.
 - **Check-ins:** boolean done / not-done only.
 - **Schedules:** v1 daily only; extend `schedule_json` later.
 
@@ -164,3 +165,4 @@ interfaces ──► application ──► domain ◄── infrastructure (impl
 | 2026-12-16 | Group summary every 6h from midnight GROUP_TIMEZONE; per-habit ✅/❌ in Telegram. |
 | 2026-12-17 | End-of-day summary at 23:58 GROUP_TIMEZONE (not 00:00); 1-minute cron for :58 trigger. |
 | 2026-12-17 | Worker refactor: layered architecture + DDD under `src/` (domain / application / infrastructure / interfaces). |
+| 2026-12-17 | Streaks walk every calendar day; archived habits stay in history; undone today does not wipe a finished streak. |

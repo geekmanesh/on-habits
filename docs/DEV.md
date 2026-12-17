@@ -58,6 +58,24 @@ Needs HTTPS (`initData`). Use `npm run deploy` or a Cloudflare tunnel to your lo
 
 ---
 
+## Streak tests
+
+Domain rules (day streak, habit streak, Tehran day boundaries) are pure functions. No Worker, D1, or Telegram:
+
+```bash
+npm test
+```
+
+| File | What it locks |
+|------|----------------|
+| `test/domain/calendar.test.ts` | Tehran midnight, `23:58`, SQLite UTC timestamps |
+| `test/domain/streaks.test.ts` | Due window, misses, archive, check-ins before creation |
+| `test/domain/group-board.test.ts` | Adding a habit, undoing today, group sort |
+
+Shared dates and fixtures live in `test/domain/support.ts`. Today in those tests is `2026-12-17`.
+
+---
+
 ## Scripts
 
 | Command | Use |
@@ -65,3 +83,4 @@ Needs HTTPS (`initData`). Use `npm run deploy` or a Cloudflare tunnel to your lo
 | `npm run dev:ui` | **Style / UX only** |
 | `npm run dev` | Worker + Vite (`live=1` for API from browser) |
 | `npm run deploy` | Production |
+| `npm test` | Domain streak and calendar tests |

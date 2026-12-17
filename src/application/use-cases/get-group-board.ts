@@ -12,7 +12,7 @@ export async function getGroupBoard(
 ): Promise<{ dayKey: string; members: MemberBoardView[] }> {
   const todayKey = groupDayKey(now, ctx.timeZone);
   const members = await ctx.members.list();
-  const allHabits = await ctx.habits.listAllActive();
+  const allHabits = await ctx.habits.listAll();
   const habitsByMember = new Map<number, typeof allHabits>();
   for (const h of allHabits) {
     const list = habitsByMember.get(h.memberId) ?? [];

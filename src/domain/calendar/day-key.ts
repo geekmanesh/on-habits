@@ -16,8 +16,10 @@ export function groupLocalHm(now: Date, timeZone: string): string {
     minute: "2-digit",
     hour12: false,
   }).formatToParts(now);
-  const hour = parts.find((p) => p.type === "hour")?.value ?? "00";
+  const rawHour = parts.find((p) => p.type === "hour")?.value ?? "00";
   const minute = parts.find((p) => p.type === "minute")?.value ?? "00";
+  // Some engines report midnight as "24".
+  const hour = rawHour === "24" ? "00" : rawHour;
   return `${hour}:${minute}`;
 }
 

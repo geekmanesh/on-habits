@@ -12,6 +12,7 @@
     "db:migrate:local": "wrangler d1 migrations apply on-habits --local",
     "db:migrate:remote": "wrangler d1 migrations apply on-habits --remote",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "lint": "echo \"Lint not configured yet\""
   },
   "devDependencies": {
@@ -19,6 +20,7 @@
     "concurrently": "^9.2.1",
     "typescript": "^5.9.3",
     "vite": "^7.2.7",
+    "vitest": "^5.1.2",
     "wrangler": "^4.54.0"
   },
   "engines": {

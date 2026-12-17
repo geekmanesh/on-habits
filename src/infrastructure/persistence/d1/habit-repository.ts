@@ -19,6 +19,17 @@ export class D1HabitRepository implements HabitRepository {
     return (results ?? []).map(toHabit);
   }
 
+  async listAll(): Promise<Habit[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT id, member_id, title, emoji, schedule_json, archived_at, created_at
+         FROM habits
+         ORDER BY member_id, id`,
+      )
+      .all<HabitRow>();
+    return (results ?? []).map(toHabit);
+  }
+
   async listAllActive(): Promise<Habit[]> {
     const { results } = await this.db
       .prepare(
