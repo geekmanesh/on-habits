@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
+  <img alt="On Habits" src="docs/logo-light.png" height="48">
+</picture>
+
 # on-habits
 
 Open-source Telegram **Mini App** for a **single group** to track habits and see each other’s **day streaks** and **habit streaks**. Your deployment is private to one Telegram group; the codebase is fork-friendly (configurable group chat and timezone).
