@@ -147,24 +147,34 @@ Streak and calendar tests use fixed “today” in `test/domain/support.ts`; no 
 
 ### Continuous integration (`.github/workflows/ci.yml`)
 
-On every **push** and **pull request** to `main`:
+On every **push** and **pull request** to `main` (no production deploy):
 
 - `npm ci`
 - `npm run typecheck`
+- `npm run test`
 - `npm run build:app`
 
-### Deploy from GitHub (optional)
+Use this for day-to-day commits; many pushes per day do not touch Cloudflare.
 
-When ready, add repository secrets:
+### Deploy and release (`.github/workflows/release.yml`)
+
+Production deploy runs **only** when you push a **version tag** (`v*`), e.g. `v0.1.1` — not on every push to `main`.
+
+Repository secrets (Actions):
 
 - `CLOUDFLARE_API_TOKEN` — [API token](https://dash.cloudflare.com/profile/api-tokens) with Workers + D1 edit
 - `CLOUDFLARE_ACCOUNT_ID`
 
-Uncomment the **`deploy`** job in `.github/workflows/ci.yml`. It runs on push to `main`, applies **`npm run db:migrate:remote`**, then **`npx wrangler deploy`**.
+On tag push, the workflow:
 
-Prefer committing **`database_id`** in `wrangler.jsonc` after the first successful deploy so CI targets a stable database ([Cloudflare automatic provisioning](https://developers.cloudflare.com/changelog/post/2025-10-24-automatic-resource-provisioning/) may not write the id back to the repo).
+1. Typecheck and test
+2. **`npm run db:migrate:remote`** (applies pending migrations, including on a fresh D1 database)
+3. **`npm run deploy`** (build Mini App + `wrangler deploy`)
+4. Publishes a **GitHub Release** from the matching **[CHANGELOG.md](../CHANGELOG.md)** section
 
-Production secrets (`TELEGRAM_*`) remain on the Worker via `wrangler secret put`, not GitHub, unless you add them as GitHub secrets yourself.
+Commit **`database_id`** in `wrangler.jsonc` so CI always targets the same D1 ([automatic provisioning](https://developers.cloudflare.com/changelog/post/2025-10-24-automatic-resource-provisioning/) from CI does not write the id back to the repo).
+
+`TELEGRAM_BOT_TOKEN` and `TELEGRAM_GROUP_CHAT_ID` stay on the Worker via `wrangler secret put` (not GitHub Actions). One-time setup before the first tagged deploy.
 
 ---
 
@@ -172,15 +182,13 @@ Production secrets (`TELEGRAM_*`) remain on the Worker via `wrangler secret put`
 
 Default branch: **`main`**.
 
-1. Add a **`## [vX.Y.Z]`** section to **[CHANGELOG.md](../CHANGELOG.md)** and bump **`package.json`** `version` to match.
-2. Commit on `main`.
-3. Create and push an **annotated** tag:
+1. Merge or commit work on `main` as often as you like (CI only).
+2. When you are ready to ship: add a **`## [vX.Y.Z]`** section to **[CHANGELOG.md](../CHANGELOG.md)** and bump **`package.json`** `version` to match; commit on `main`.
+3. Tag and push (this triggers **deploy + GitHub Release**):
    ```bash
    git tag -a vX.Y.Z -m "vX.Y.Z"
    git push origin vX.Y.Z
    ```
-
-**`.github/workflows/release.yml`** runs on tags `v*`: typecheck, test, build app, extract that changelog section with `node scripts/release-notes.mjs`, and publish a **GitHub Release** via `gh release create`.
 
 ---
 
