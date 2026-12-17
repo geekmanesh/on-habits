@@ -1,10 +1,10 @@
-import type { Env } from "../env";
-import { t } from "../i18n";
+import type { Env } from "../../env";
+import { t } from "../../infrastructure/i18n";
 import {
   sendMessage,
   sendMessageWithWebAppButton,
   setDefaultMenuWebApp,
-} from "./bot-api";
+} from "../../infrastructure/telegram/bot-api";
 
 type TelegramUpdate = {
   message?: {
@@ -82,7 +82,6 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
       msg.new_chat_members?.some((u) => u.is_bot && u.username) &&
       webAppUrl(env)
     ) {
-      // Bot was added via member list event (some clients)
       await postGroupLauncher(env, chatId);
     }
     return new Response("ok");

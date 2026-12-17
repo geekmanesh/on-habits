@@ -1,8 +1,14 @@
-import type { Env } from "../env";
-import { t } from "../i18n";
-import { buildGroupBoard, type HabitToday } from "../db/board";
-import { groupDayKey, groupLocalHm, groupLocalHourMinute } from "../time/group-day";
-import { sendMessage } from "../telegram/bot-api";
+import { getGroupBoard } from "../../application/use-cases/get-group-board";
+import { createApplicationContext } from "../../composition/create-application-context";
+import type { Env } from "../../env";
+import {
+  groupDayKey,
+  groupLocalHm,
+  groupLocalHourMinute,
+} from "../../domain/calendar/day-key";
+import type { HabitTodayView } from "../../domain/services/group-board";
+import { t } from "../../infrastructure/i18n";
+import { sendMessage } from "../../infrastructure/telegram/bot-api";
 
 /** Posts at 00:00, 06:00, 12:00, 18:00 in GROUP_TIMEZONE (midnight-aligned). */
 const SUMMARY_LOCAL_HOURS = [0, 6, 12, 18] as const;
@@ -16,7 +22,7 @@ function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function formatHabitLine(h: HabitToday): string {
+function formatHabitLine(h: HabitTodayView): string {
   const mark = h.done ? "✅" : "❌";
   const title = escapeHtml(h.title);
   const label = h.emoji ? `${h.emoji} ${title}` : title;
@@ -30,15 +36,16 @@ function formatAppLink(env: Env): string {
   return `🔗 <a href="${escapeHtml(url)}">${label}</a>`;
 }
 
-export async function postDailySummary(env: Env, now: Date = new Date()): Promise<void> {
+export async function postGroupSummary(env: Env, now: Date = new Date()): Promise<void> {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_GROUP_CHAT_ID) {
     console.warn("summary_skipped_missing_telegram_config");
     return;
   }
 
+  const ctx = createApplicationContext(env);
   const date = groupDayKey(now, env.GROUP_TIMEZONE);
   const time = groupLocalHm(now, env.GROUP_TIMEZONE);
-  const board = await buildGroupBoard(env.DB, env.GROUP_TIMEZONE, now);
+  const { members: board } = await getGroupBoard(ctx, now);
 
   const blocks: string[] = [t("bot.summaryTitle", { date, time }), ""];
 
@@ -67,6 +74,6 @@ export async function postDailySummary(env: Env, now: Date = new Date()): Promis
 
 export async function handleScheduled(env: Env, now: Date = new Date()): Promise<void> {
   if (shouldRunSummary(now, env)) {
-    await postDailySummary(env, now);
+    await postGroupSummary(env, now);
   }
 }

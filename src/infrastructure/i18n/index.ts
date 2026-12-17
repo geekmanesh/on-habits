@@ -1,4 +1,4 @@
-import en from "../../locales/en.json";
+import en from "../../../locales/en.json";
 
 const bundle = en as Record<string, unknown>;
 

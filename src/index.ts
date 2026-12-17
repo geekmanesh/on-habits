@@ -1,7 +1,7 @@
-import { handleApi } from "./api/routes";
 import type { Env } from "./env";
-import { handleScheduled } from "./jobs/daily-summary";
-import { handleWebhook } from "./telegram/webhook";
+import { handleApi } from "./interfaces/http/api-routes";
+import { handleWebhook } from "./interfaces/telegram/webhook";
+import { handleScheduled } from "./interfaces/workers/scheduled-summary";
 
 export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {

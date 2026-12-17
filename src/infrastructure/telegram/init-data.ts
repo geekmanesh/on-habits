@@ -1,4 +1,4 @@
-import type { Env } from "../env";
+import type { Env } from "../../env";
 
 export type TelegramWebAppUser = {
   id: number;
@@ -98,12 +98,6 @@ export async function verifyInitData(
   if (typeof user.id !== "number") return null;
 
   return { user, raw: initData };
-}
-
-export function displayName(user: TelegramWebAppUser): string {
-  const parts = [user.first_name, user.last_name].filter(Boolean);
-  if (parts.length) return parts.join(" ");
-  return user.username ?? String(user.id);
 }
 
 export function initDataFromRequest(request: Request): string | null {

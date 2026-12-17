@@ -82,11 +82,38 @@ Help a **fixed friend group** build and maintain habits via a **Telegram Mini Ap
 
 ```text
 Telegram ──webhook──► Worker (src/index.ts)
-                         ├── POST /webhook/telegram
-                         ├── /api/* JSON (Mini App)
+                         ├── interfaces/ HTTP + Telegram + cron
+                         ├── application/ use cases
+                         ├── domain/ entities, streak rules, repository ports
+                         ├── infrastructure/ D1 repos, Telegram client, i18n
                          ├── ASSETS → public/ (Vite build from app/)
-                         ├── cron */30 → group summary at 00/06/12/18 GROUP_TIMEZONE
                          └── D1
+```
+
+### Layered architecture & DDD (required)
+
+Worker code under `src/` follows **layered architecture** and lightweight **DDD**. Dependencies point **inward only**: interfaces → application → domain; infrastructure implements domain ports.
+
+| Layer | Path | Responsibility |
+|--------|------|----------------|
+| **Domain** | `src/domain/` | Entities (`Member`, `Habit`, `CheckIn`), value objects (`DayCompletion`), calendar helpers (`calendar/day-key`), pure services (streaks, group board assembly), **repository port interfaces** — no D1, HTTP, or Telegram imports. |
+| **Application** | `src/application/` | Use cases (`register-session`, `get-group-board`, habits, check-ins), policies (`ensure-starter-habits`), `ApplicationContext` (repos + `timeZone`). Orchestrates domain + ports; no SQL or `Request` handling. |
+| **Infrastructure** | `src/infrastructure/` | D1 repository implementations, Telegram Bot API + `initData` validation, locale loading. Maps DB rows ↔ domain entities in `persistence/d1/mappers.ts`. |
+| **Interfaces** | `src/interfaces/` | Adapters: `http/api-routes`, `telegram/webhook`, `workers/scheduled-summary`. Parse HTTP/Telegram/cron; call use cases. |
+| **Composition** | `src/composition/` | Wire `Env` → `ApplicationContext` (`create-application-context.ts`). Single place to construct adapters. |
+
+**Rules for agents:**
+
+1. **Business rules** live in **domain** (or product rules here in AGENTS.md). Do not hide streak or “good day” logic in SQL or route handlers.
+2. **New persistence** → add/extend a port in `domain/repositories/ports.ts`, implement in `infrastructure/persistence/d1/`, use from a use case.
+3. **New API or bot behavior** → thin handler in `interfaces/` + new or extended use case in `application/`.
+4. **Do not** import infrastructure from domain; **do not** import interfaces from application/domain.
+5. Mini App UI stays in `app/` (presentation client); it is outside this backend layering.
+
+```text
+interfaces ──► application ──► domain ◄── infrastructure (implements ports)
+                     ▲
+              composition (Env wiring)
 ```
 
 ### Routes
@@ -107,7 +134,7 @@ Telegram ──webhook──► Worker (src/index.ts)
 1. Edit `locales/en.json` (`app.*` for the Mini App, `bot.*` for Telegram).
 2. Use dotted keys and `{placeholders}` for interpolation.
 3. Run `npm run build:app` so `public/locales` stays in sync for static serving.
-4. Server-side: `t(key, vars)` in `src/i18n/index.ts`.
+4. Server-side: `t(key, vars)` in `src/infrastructure/i18n/index.ts`.
 
 ## Conventions
 
@@ -135,3 +162,4 @@ Telegram ──webhook──► Worker (src/index.ts)
 | 2026-12-16 | Mini App UI: dark mode only (permanent); language toggle replaces theme switch (EN/FA). |
 | 2026-12-16 | Product: English-only UI and bot copy; bilingual support removed. |
 | 2026-12-16 | Group summary every 6h from midnight GROUP_TIMEZONE; per-habit ✅/❌ in Telegram. |
+| 2026-12-17 | Worker refactor: layered architecture + DDD under `src/` (domain / application / infrastructure / interfaces). |

@@ -1,15 +1,20 @@
-import type { Env } from "../env";
-import { buildGroupBoard } from "../db/board";
-import { createHabit, archiveHabit, getHabit, updateHabitTitle } from "../db/habits";
-import { upsertMember } from "../db/members";
-import { ensureStarterHabits } from "../db/starter-habits";
-import { setCheckIn } from "../db/check-ins";
-import { localeBundle } from "../i18n";
-import { groupDayKey } from "../time/group-day";
+import { getGroupBoard } from "../../application/use-cases/get-group-board";
+import {
+  archiveHabitForMember,
+  createHabitForMember,
+  updateHabitTitleForMember,
+} from "../../application/use-cases/habits";
+import { registerSession } from "../../application/use-cases/register-session";
+import { resolveMemberFromTelegram } from "../../application/use-cases/resolve-member";
+import { setCheckIn } from "../../application/use-cases/set-check-in";
+import { createApplicationContext } from "../../composition/create-application-context";
+import type { Env } from "../../env";
+import { localeBundle } from "../../infrastructure/i18n";
+import { displayNameFromTelegramUser } from "../../infrastructure/telegram/user-display";
 import {
   requireUser,
   type VerifiedInitData,
-} from "../telegram/init-data";
+} from "../../infrastructure/telegram/init-data";
 import { json, jsonError } from "./http";
 
 async function withAuth(
@@ -29,6 +34,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
   }
 
   const path = url.pathname.slice("/api".length);
+  const ctx = createApplicationContext(env);
 
   if (path === "/health" && request.method === "GET") {
     return json({ ok: true });
@@ -40,44 +46,47 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
 
   if (path === "/session" && request.method === "POST") {
     return withAuth(request, env, async (auth) => {
-      const member = await upsertMember(env.DB, auth.user);
-      await ensureStarterHabits(env.DB, member.id);
-      const dayKey = groupDayKey(new Date(), env.GROUP_TIMEZONE);
-      return json({
-        member: {
-          id: member.id,
-          displayName: member.display_name,
-        },
-        dayKey,
-        timeZone: env.GROUP_TIMEZONE,
+      const result = await registerSession(ctx, {
+        telegramUserId: String(auth.user.id),
+        displayName: displayNameFromTelegramUser(auth.user),
       });
+      return json(result);
     });
   }
 
   if (path === "/board" && request.method === "GET") {
     return withAuth(request, env, async () => {
-      const board = await buildGroupBoard(env.DB, env.GROUP_TIMEZONE);
-      const dayKey = groupDayKey(new Date(), env.GROUP_TIMEZONE);
-      return json({ dayKey, members: board });
+      return json(await getGroupBoard(ctx));
     });
   }
 
   if (path === "/habits" && request.method === "POST") {
     return withAuth(request, env, async (auth) => {
-      const member = await upsertMember(env.DB, auth.user);
+      const member = await resolveMemberFromTelegram(ctx, {
+        telegramUserId: String(auth.user.id),
+        displayName: displayNameFromTelegramUser(auth.user),
+      });
       const body = (await request.json()) as { title?: string; emoji?: string };
       if (!body.title?.trim()) return jsonError("title_required", 400);
-      const habit = await createHabit(env.DB, member.id, body.title, body.emoji ?? null);
+      const habit = await createHabitForMember(
+        ctx,
+        member.id,
+        body.title,
+        body.emoji ?? null,
+      );
       return json({ habit }, 201);
     });
   }
 
   if (path.startsWith("/habits/") && request.method === "DELETE") {
     return withAuth(request, env, async (auth) => {
-      const member = await upsertMember(env.DB, auth.user);
+      const member = await resolveMemberFromTelegram(ctx, {
+        telegramUserId: String(auth.user.id),
+        displayName: displayNameFromTelegramUser(auth.user),
+      });
       const habitId = Number(path.split("/")[2]);
       if (!Number.isFinite(habitId)) return jsonError("invalid_id", 400);
-      const ok = await archiveHabit(env.DB, habitId, member.id);
+      const ok = await archiveHabitForMember(ctx, member.id, habitId);
       if (!ok) return jsonError("not_found", 404);
       return json({ ok: true });
     });
@@ -85,12 +94,15 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
 
   if (path.startsWith("/habits/") && request.method === "PATCH") {
     return withAuth(request, env, async (auth) => {
-      const member = await upsertMember(env.DB, auth.user);
+      const member = await resolveMemberFromTelegram(ctx, {
+        telegramUserId: String(auth.user.id),
+        displayName: displayNameFromTelegramUser(auth.user),
+      });
       const habitId = Number(path.split("/")[2]);
       if (!Number.isFinite(habitId)) return jsonError("invalid_id", 400);
       const body = (await request.json()) as { title?: string };
       if (!body.title?.trim()) return jsonError("title_required", 400);
-      const ok = await updateHabitTitle(env.DB, habitId, member.id, body.title);
+      const ok = await updateHabitTitleForMember(ctx, member.id, habitId, body.title);
       if (!ok) return jsonError("not_found", 404);
       return json({ ok: true });
     });
@@ -98,18 +110,17 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
 
   if (path === "/check-ins" && request.method === "PUT") {
     return withAuth(request, env, async (auth) => {
-      const member = await upsertMember(env.DB, auth.user);
+      const member = await resolveMemberFromTelegram(ctx, {
+        telegramUserId: String(auth.user.id),
+        displayName: displayNameFromTelegramUser(auth.user),
+      });
       const body = (await request.json()) as { habitId?: number; done?: boolean };
       if (body.habitId == null || typeof body.done !== "boolean") {
         return jsonError("invalid_body", 400);
       }
-      const habit = await getHabit(env.DB, body.habitId);
-      if (!habit || habit.member_id !== member.id || habit.archived_at) {
-        return jsonError("not_found", 404);
-      }
-      const dayKey = groupDayKey(new Date(), env.GROUP_TIMEZONE);
-      await setCheckIn(env.DB, body.habitId, member.id, dayKey, body.done);
-      return json({ ok: true, dayKey, done: body.done });
+      const result = await setCheckIn(ctx, member.id, body.habitId, body.done);
+      if (result === "not_found") return jsonError("not_found", 404);
+      return json({ ok: true, ...result });
     });
   }
 

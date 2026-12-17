@@ -25,7 +25,7 @@ on-habits/
 ├── app/                 # Mini App source (Vite → public/)
 ├── locales/             # English strings (shared with Worker)
 ├── public/              # Built Mini App (generated)
-├── src/                 # Worker API, bot, cron, streak logic
+├── src/                 # Worker (layered: domain, application, infrastructure, interfaces)
 ├── AGENTS.md            # Product rules, domain model, open questions (for humans + agents)
 ├── wrangler.jsonc       # Worker + D1 + assets (CF-recommended config)
 ├── docs/SETUP.md        # Step-by-step Cloudflare + Telegram setup
