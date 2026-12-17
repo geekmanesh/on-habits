@@ -141,7 +141,7 @@ curl "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/getWebhookInfo"
 | D1 migrations (prod) | `npm run db:migrate:remote` |
 | Mini App | Group → bot menu button → app loads |
 | API auth | Toggle a habit (uses `initData` from Telegram) |
-| Summary | Posts at 00:00, 06:00, 12:00, 18:00 in `GROUP_TIMEZONE`, or trigger cron manually in dashboard |
+| Summary | Posts at 23:58, 06:00, 12:00, 18:00 in `GROUP_TIMEZONE`, or trigger cron manually in dashboard |
 
 ## 7. GitHub CI/CD (when ready)
 
@@ -158,5 +158,5 @@ Uncomment/adjust the deploy job in `.github/workflows/ci.yml`. Run `npm run db:m
 
 - **401 on API in browser** — Mini App must be opened from Telegram (valid `initData`), not a normal browser tab.
 - **Empty group board** — each person must open the app once (`POST /api/session` creates their member row).
-- **Summary not posted** — bot needs `TELEGRAM_GROUP_CHAT_ID`, token set, bot in group; cron runs every 30m and fires when local time is 00:00, 06:00, 12:00, or 18:00 in `GROUP_TIMEZONE`.
+- **Summary not posted** — bot needs `TELEGRAM_GROUP_CHAT_ID`, token set, bot in group; cron runs every minute and fires when local time is 23:58, 06:00, 12:00, or 18:00 in `GROUP_TIMEZONE`.
 - **Wrangler complains about secrets** — fill `.dev.vars` for local; use `wrangler secret put` for production.

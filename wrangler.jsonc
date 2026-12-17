@@ -19,8 +19,8 @@
 		"binding": "ASSETS",
 	},
 	"triggers": {
-		// Every 30m UTC so Asia/Tehran :00 hits (UTC+3:30); Worker posts at 00/06/12/18 local.
-		"crons": ["*/30 * * * *"]
+		// Every minute UTC so 23:58 GROUP_TIMEZONE can fire (*/30 only hits :00 and :30).
+		"crons": ["* * * * *"]
 	},
 	"vars": {
 		"GROUP_TIMEZONE": "Asia/Tehran",

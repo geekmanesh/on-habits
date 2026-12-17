@@ -48,7 +48,7 @@ Help a **fixed friend group** build and maintain habits via a **Telegram Mini Ap
 ### Time & copy
 
 - **One group timezone** (`GROUP_TIMEZONE`, default `Asia/Tehran`) for `day_key`, streaks, and summary time.
-- **Group summary** every **6 hours** from midnight in `GROUP_TIMEZONE` (00:00, 06:00, 12:00, 18:00): each member’s habits with ✅/❌ and optional habit emoji. Cron wakes every 30 minutes UTC; Worker checks local hour (works for IANA zones with :00 or :30 UTC offset).
+- **Group summary** four times per day in `GROUP_TIMEZONE`: **23:58** (end-of-day recap—avoids 00:00 when `day_key` just rolled and check-ins look empty), **06:00**, **12:00**, **18:00**. Each member’s habits with ✅/❌ and optional habit emoji. Cron wakes **every minute** UTC; Worker matches local hour+minute (needed for the :58 slot).
 - **English only.** Source of truth: `locales/en.json`. Worker and Mini App use the same file; Mini App loads `GET /api/i18n` (or bundled copy under `public/locales` after build).
 
 ### Mini App UI (decided)
@@ -162,4 +162,5 @@ interfaces ──► application ──► domain ◄── infrastructure (impl
 | 2026-12-16 | Mini App UI: dark mode only (permanent); language toggle replaces theme switch (EN/FA). |
 | 2026-12-16 | Product: English-only UI and bot copy; bilingual support removed. |
 | 2026-12-16 | Group summary every 6h from midnight GROUP_TIMEZONE; per-habit ✅/❌ in Telegram. |
+| 2026-12-17 | End-of-day summary at 23:58 GROUP_TIMEZONE (not 00:00); 1-minute cron for :58 trigger. |
 | 2026-12-17 | Worker refactor: layered architecture + DDD under `src/` (domain / application / infrastructure / interfaces). |

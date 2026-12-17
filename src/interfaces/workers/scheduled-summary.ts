@@ -10,12 +10,17 @@ import type { HabitTodayView } from "../../domain/services/group-board";
 import { t } from "../../infrastructure/i18n";
 import { sendMessage } from "../../infrastructure/telegram/bot-api";
 
-/** Posts at 00:00, 06:00, 12:00, 18:00 in GROUP_TIMEZONE (midnight-aligned). */
-const SUMMARY_LOCAL_HOURS = [0, 6, 12, 18] as const;
+/** Local wall-clock slots in GROUP_TIMEZONE. End-of-day is 23:58 so the day has not rolled yet (00:00 shows everyone not done). */
+const SUMMARY_LOCAL_SLOTS: ReadonlyArray<{ hour: number; minute: number }> = [
+  { hour: 23, minute: 58 },
+  { hour: 6, minute: 0 },
+  { hour: 12, minute: 0 },
+  { hour: 18, minute: 0 },
+];
 
 export function shouldRunSummary(now: Date, env: Env): boolean {
   const { hour, minute } = groupLocalHourMinute(now, env.GROUP_TIMEZONE);
-  return minute === 0 && (SUMMARY_LOCAL_HOURS as readonly number[]).includes(hour);
+  return SUMMARY_LOCAL_SLOTS.some((s) => s.hour === hour && s.minute === minute);
 }
 
 function escapeHtml(text: string): string {
