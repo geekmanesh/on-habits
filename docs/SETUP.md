@@ -145,16 +145,18 @@ curl "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/getWebhookInfo"
 | API auth | Toggle a habit (uses `initData` from Telegram) |
 | Summary | Posts at 23:58, 06:00, 12:00, 18:00 in `GROUP_TIMEZONE`, or trigger cron manually in dashboard |
 
-## 7. GitHub CI/CD (when ready)
+## 7. GitHub CI/CD
 
-Repository secrets:
+**CI** (`.github/workflows/ci.yml`) runs on every push/PR to `main`: typecheck, test, build — no deploy.
+
+**Production deploy** (`.github/workflows/release.yml`) runs only when you push a version tag (`v*`). Add repository secrets:
 
 - `CLOUDFLARE_API_TOKEN` — [API token](https://dash.cloudflare.com/profile/api-tokens) with Workers + D1 edit.
 - `CLOUDFLARE_ACCOUNT_ID`
 
-Uncomment/adjust the deploy job in `.github/workflows/ci.yml`. Run `npm run db:migrate:remote` in deploy **before** or **with** deploy so schema matches.
+The release workflow applies remote D1 migrations, then `npm run deploy`, then publishes the GitHub Release. Set Worker secrets (`TELEGRAM_*`) with `wrangler secret put` before the first tagged deploy.
 
-**Note:** Automatic resource provisioning from GitHub deploy may create resources without writing `database_id` back to the repo ([Cloudflare docs](https://developers.cloudflare.com/changelog/post/2025-10-24-automatic-resource-provisioning/)). Prefer committing `database_id` in `wrangler.jsonc` after the first successful deploy.
+Commit `database_id` in `wrangler.jsonc` ([automatic provisioning](https://developers.cloudflare.com/changelog/post/2025-10-24-automatic-resource-provisioning/) from CI does not write the id back to the repo).
 
 ## Troubleshooting
 
