@@ -18,7 +18,17 @@
     "habitStreak": "Habit streak",
     "openInTelegram": "Open from Telegram: @onhabits_bot or /habits in your group.",
     "noHabits": "No habits yet. Add your first one.",
-    "habitsProgress": "{done}/{total} habits today"
+    "habitsProgress": "{done}/{total} habits today",
+    "calendar": "Calendar",
+    "calendarView": "Calendar view",
+    "week": "Week",
+    "month": "Month",
+    "calendarPrev": "Previous",
+    "calendarNext": "Next",
+    "calendarLoading": "Loading calendar…",
+    "calendarCompleted": "Completed",
+    "calendarNotCompleted": "Not completed",
+    "calendarFuture": "Upcoming day"
   },
   "bot": {
     "openApp": "Open habits",

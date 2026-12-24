@@ -1,4 +1,5 @@
-import type { MemberBoard } from "./types";
+import { addDays, localDayKey } from "./calendar-grid";
+import type { CalendarDay, MemberBoard, MemberCalendar } from "./types";
 import en from "../locales/en.json";
 
 export function mockMessages() {
@@ -31,3 +32,35 @@ export function mockBoard(memberId: number): MemberBoard[] {
 }
 
 export const MOCK_MEMBER_ID = 1;
+
+const MOCK_HISTORY_DAYS = 56;
+
+export function mockCalendar(me: MemberBoard, todayKey: string = localDayKey()): MemberCalendar {
+  const days: CalendarDay[] = [];
+  for (let i = MOCK_HISTORY_DAYS - 1; i >= 0; i--) {
+    const dayKey = addDays(todayKey, -i);
+    const habits = me.habits
+      .filter((habit) => dayKey === todayKey || habit.id === 1 || habit.id === 2)
+      .map((habit) => ({
+        id: habit.id,
+        title: habit.title,
+        emoji: habit.emoji,
+        done: dayKey === todayKey ? habit.done : mockDone(habit.id, dayKey),
+      }));
+    const done = habits.filter((h) => h.done).length;
+    days.push({
+      dayKey,
+      due: habits.length,
+      done,
+      goodDay: habits.length > 0 && done === habits.length,
+      habits,
+    });
+  }
+  return { todayKey, days };
+}
+
+function mockDone(habitId: number, dayKey: string): boolean {
+  const n = Number(dayKey.replaceAll("-", "")) + habitId * 17;
+  if (habitId === 1) return n % 7 !== 0;
+  return n % 3 !== 0;
+}

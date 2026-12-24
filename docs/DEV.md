@@ -73,6 +73,8 @@ npm test
 | `test/domain/calendar.test.ts` | Tehran midnight, `23:58`, SQLite UTC timestamps |
 | `test/domain/streaks.test.ts` | Due window, misses, archive, check-ins before creation |
 | `test/domain/group-board.test.ts` | Adding a habit, undoing today, group sort |
+| `test/domain/member-calendar.test.ts` | Read-only calendar days reuse due windows and check-ins |
+| `test/app/calendar-grid.test.ts` | Saturday-start week and month grids |
 
 Shared dates and fixtures live in `test/domain/support.ts`. Today in those tests is `2026-12-17`.
 

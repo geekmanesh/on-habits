@@ -1,10 +1,12 @@
 import "./fonts.css";
 import { applyPanelTabOffset, bindPanelSwipe, type AppTab } from "./panel-swipe";
+import { bindCalendar, calendarHtml, setMemberCalendar } from "./calendar";
+import { localDayKey } from "./calendar-grid";
 import { dayStreakCampfireSvg, fireStreakBadge } from "./fire";
 import { showConfirmDialog } from "./confirm-dialog";
 import { checkIconSvg, logoOSvg, trashIconSvg } from "./icons";
-import { MOCK_MEMBER_ID, mockBoard, mockMessages } from "./mock";
-import type { MemberBoard } from "./types";
+import { MOCK_MEMBER_ID, mockBoard, mockCalendar, mockMessages } from "./mock";
+import type { MemberBoard, MemberCalendar } from "./types";
 
 type Messages = {
   app: Record<string, string>;
@@ -25,7 +27,9 @@ declare global {
 
 let messages: Messages = { app: {} };
 let memberId: number | null = null;
+let displayName = "";
 let board: MemberBoard[] = [];
+let todayKey = localDayKey();
 let mockUi = false;
 let addComposerOpen = false;
 let editingHabitId: number | null = null;
@@ -142,6 +146,8 @@ function bindChrome() {
   title.setAttribute("aria-label", label);
   title.innerHTML = `${logoOSvg()}<span class="logo__text">${escapeAttr(rest)}</span>`;
   const me = myPanel();
+  if (me?.displayName) displayName = me.displayName;
+  updateHeaderName();
   updateStreakTop(me?.dayStreak ?? 0);
 
   document.querySelectorAll<HTMLButtonElement>(".tab").forEach((btn) => {
@@ -156,6 +162,15 @@ function myPanel(): MemberBoard | undefined {
   return board.find((b) => b.memberId === memberId);
 }
 
+function updateHeaderName() {
+  const el = document.getElementById("header-name");
+  if (!el) return;
+  const name = displayName.trim();
+  el.textContent = name;
+  el.hidden = name.length === 0;
+  el.title = name;
+}
+
 async function toggleCheckIn(habitId: number, done: boolean) {
   if (mockUi) {
     const me = myPanel();
@@ -166,6 +181,7 @@ async function toggleCheckIn(habitId: number, done: boolean) {
         me.today.done = me.habits.filter((x) => x.done).length;
       }
     }
+    syncMockCalendar();
     render();
     return;
   }
@@ -173,9 +189,27 @@ async function toggleCheckIn(habitId: number, done: boolean) {
   await refreshBoard();
 }
 
+function syncMockCalendar() {
+  const me = myPanel();
+  if (!me) return;
+  setMemberCalendar(mockCalendar(me, todayKey));
+}
+
+async function refreshCalendar() {
+  if (mockUi) {
+    syncMockCalendar();
+    return;
+  }
+  const data = await api<MemberCalendar>("/calendar");
+  todayKey = data.todayKey;
+  setMemberCalendar(data);
+}
+
 async function refreshBoard() {
-  const data = await api<{ members: MemberBoard[] }>("/board");
+  const data = await api<{ dayKey: string; members: MemberBoard[] }>("/board");
+  todayKey = data.dayKey;
   board = data.members;
+  await refreshCalendar();
   render();
 }
 
@@ -269,6 +303,7 @@ async function submitAddComposer(input: HTMLInputElement) {
       me.today.total += 1;
     }
     closeComposers();
+    syncMockCalendar();
     render();
     return;
   }
@@ -289,6 +324,7 @@ async function submitEditComposer(habitId: number, input: HTMLInputElement) {
   if (mockUi) {
     if (habit) habit.title = title;
     closeComposers();
+    syncMockCalendar();
     render();
     return;
   }
@@ -379,6 +415,7 @@ async function deleteHabit(habitId: number) {
       me.habits = me.habits.filter((x) => x.id !== habitId);
       me.today.total = me.habits.length;
     }
+    syncMockCalendar();
     render();
     return;
   }
@@ -440,7 +477,8 @@ function renderMy() {
     <section class="card habits-card">
       ${habitsHtml}
       ${habitAddRowHtml()}
-    </section>`;
+    </section>
+    ${calendarHtml({ t, escapeAttr })}`;
 
   el.querySelectorAll<HTMLButtonElement>("[data-habit]").forEach((btn) => {
     const id = Number(btn.dataset.habit);
@@ -459,6 +497,7 @@ function renderMy() {
   if (addBtn) addBtn.onclick = () => openAddComposer();
 
   bindComposers(el);
+  bindCalendar(el, () => renderMy());
 }
 
 function renderGroup() {
@@ -501,6 +540,9 @@ async function bootMock() {
   await loadMessages();
   memberId = MOCK_MEMBER_ID;
   board = mockBoard(MOCK_MEMBER_ID);
+  displayName = myPanel()?.displayName ?? "";
+  todayKey = localDayKey();
+  syncMockCalendar();
   bindChrome();
   render();
 }
@@ -515,11 +557,13 @@ async function bootLive() {
   await loadMessages();
   bindChrome();
 
-  const session = await api<{ member: { id: number } }>("/session", {
+  const session = await api<{ member: { id: number; displayName: string } }>("/session", {
     method: "POST",
     body: JSON.stringify({}),
   });
   memberId = session.member.id;
+  displayName = session.member.displayName;
+  updateHeaderName();
   await refreshBoard();
 }
 

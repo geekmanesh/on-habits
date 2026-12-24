@@ -54,6 +54,7 @@ Help a **fixed friend group** build and maintain habits via a **Telegram Mini Ap
 ### Mini App UI (decided)
 
 - **Dark mode only.** The Mini App is always dark-themed. Do not add light mode, theme toggles, or `prefers-color-scheme` branching. Do not suggest or revisit this decision in PRs or UX copy.
+- **Calendar.** My habits shows a read-only week/month calendar of the member’s own day completions. Weeks start on Saturday. A day is completed only when it is a good day (every habit due that day is done); otherwise it is not completed. There is no partial or per-habit calendar state. Check-ins stay today-only.
 
 ### Streaks & check-ins
 
@@ -124,6 +125,7 @@ interfaces ──► application ──► domain ◄── infrastructure (impl
 | `POST /webhook/telegram` | Bot updates |
 | `POST /api/session` | Register member |
 | `GET /api/board` | Group board + streaks |
+| `GET /api/calendar` | Signed-in member’s check-in history for the calendar |
 | `POST /api/habits` | Create habit |
 | `DELETE /api/habits/:id` | Archive habit |
 | `PUT /api/check-ins` | Set done/not-done for today |
@@ -169,3 +171,5 @@ interfaces ──► application ──► domain ◄── infrastructure (impl
 | 2026-12-17 | Streaks walk every calendar day; archived habits stay in history; undone today does not wipe a finished streak. |
 | 2026-12-17 | Group summary shows each member’s day streak as 🔥 next to their name, or 🪵 when the streak is 0. |
 | 2026-12-17 | Default branch is `main`. Pushing a `v*` tag publishes a GitHub Release from `CHANGELOG.md`. |
+| 2026-12-24 | Mini App: read-only week/month calendar of due habits and check-ins on My habits. Streak and check-in rules unchanged. |
+| 2026-12-24 | Calendar days show completed vs not completed only (good day / not a good day). No day-detail panel and no partial fills. |

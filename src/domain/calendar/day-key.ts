@@ -55,3 +55,11 @@ export function previousDayKey(dayKey: string): string {
   dt.setUTCDate(dt.getUTCDate() - 1);
   return dt.toISOString().slice(0, 10);
 }
+
+/** Next calendar day key (assumes valid YYYY-MM-DD). */
+export function nextDayKey(dayKey: string): string {
+  const [y, mo, d] = dayKey.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + 1);
+  return dt.toISOString().slice(0, 10);
+}

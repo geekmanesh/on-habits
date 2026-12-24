@@ -1,4 +1,5 @@
 import { getGroupBoard } from "../../application/use-cases/get-group-board";
+import { getMemberCalendar } from "../../application/use-cases/get-member-calendar";
 import {
   archiveHabitForMember,
   createHabitForMember,
@@ -57,6 +58,16 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
   if (path === "/board" && request.method === "GET") {
     return withAuth(request, env, async () => {
       return json(await getGroupBoard(ctx));
+    });
+  }
+
+  if (path === "/calendar" && request.method === "GET") {
+    return withAuth(request, env, async (auth) => {
+      const member = await resolveMemberFromTelegram(ctx, {
+        telegramUserId: String(auth.user.id),
+        displayName: displayNameFromTelegramUser(auth.user),
+      });
+      return json(await getMemberCalendar(ctx, member.id));
     });
   }
 

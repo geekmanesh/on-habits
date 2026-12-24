@@ -11,3 +11,24 @@ export type MemberBoard = {
     habitStreak: number;
   }[];
 };
+
+export type CalendarHabit = {
+  id: number;
+  title: string;
+  emoji: string | null;
+  done: boolean;
+};
+
+export type CalendarDay = {
+  dayKey: string;
+  due: number;
+  done: number;
+  goodDay: boolean;
+  habits: CalendarHabit[];
+};
+
+export type MemberCalendar = {
+  todayKey: string;
+  timeZone?: string;
+  days: CalendarDay[];
+};

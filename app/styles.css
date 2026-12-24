@@ -33,17 +33,34 @@ body {
 .header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
 }
 
 .header h1 {
   display: inline-flex;
   align-items: center;
   gap: 0.02em;
+  flex: none;
   font-size: 1.25rem;
   font-weight: 700;
   margin: 0;
   line-height: 1;
+}
+
+.header-name {
+  min-width: 0;
+  max-width: 52%;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text);
 }
 
 .logo__o {
@@ -482,4 +499,192 @@ body {
 
 .confirm-dialog__btn--danger:active {
   background: #b91c1c;
+}
+
+.calendar-card {
+  padding: 0.85rem 0.85rem 0.95rem;
+}
+
+.calendar-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.7rem;
+}
+
+.calendar-card__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.calendar-view {
+  display: inline-flex;
+  padding: 0.15rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--text) 8%, var(--bg));
+}
+
+.calendar-view__btn {
+  border: none;
+  border-radius: 0.48rem;
+  padding: 0.28rem 0.7rem;
+  background: transparent;
+  color: var(--hint);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendar-view__btn.is-active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.calendar-nav {
+  display: grid;
+  grid-template-columns: 2.1rem 1fr 2.1rem;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+}
+
+.calendar-nav__title {
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-nav__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: none;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--text) 8%, var(--bg));
+  color: var(--text);
+  cursor: pointer;
+}
+
+.calendar-nav__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.calendar-nav__icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  display: block;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.28rem;
+}
+
+.calendar-weekdays {
+  margin-bottom: 0.28rem;
+}
+
+.calendar-weekdays span {
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--hint);
+}
+
+.calendar-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0.28rem 0.1rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--text) 5%, var(--bg));
+  color: var(--text);
+  font: inherit;
+}
+
+.calendar-grid--week .calendar-day {
+  min-height: 2.7rem;
+}
+
+.calendar-grid--month .calendar-day {
+  min-height: 2.35rem;
+}
+
+.calendar-day__num {
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.calendar-day--done {
+  background: color-mix(in srgb, var(--accent) 32%, var(--bg));
+}
+
+.calendar-day--open {
+  background: color-mix(in srgb, var(--text) 6%, var(--bg));
+  color: var(--hint);
+}
+
+.calendar-day--future,
+.calendar-day.is-future {
+  background: color-mix(in srgb, var(--text) 3%, var(--bg));
+  color: var(--hint);
+}
+
+.calendar-day.is-outside {
+  opacity: 0.42;
+}
+
+.calendar-day.is-today {
+  border-color: color-mix(in srgb, var(--fire) 70%, transparent);
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 0.9rem;
+  margin: 0.65rem 0 0;
+  color: var(--hint);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.calendar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.calendar-swatch {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 0.18rem;
+}
+
+.calendar-swatch--done {
+  background: color-mix(in srgb, var(--accent) 70%, var(--bg));
+}
+
+.calendar-swatch--open {
+  background: color-mix(in srgb, var(--text) 18%, var(--bg));
+}
+
+.calendar-empty {
+  margin: 0.2rem 0 0;
+  color: var(--hint);
+  font-size: 0.85rem;
 }
