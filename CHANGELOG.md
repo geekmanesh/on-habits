@@ -2,6 +2,20 @@
 
 Notable changes to on-habits. Each GitHub release is the matching `## [vX.Y.Z]` section, published when that tag is pushed to `main`.
 
+## [v0.1.2] - 2026-12-24
+
+Week/month calendar and signed-in name in the Mini App header.
+
+### Added
+
+- Read-only week and month calendar on **My habits**. A day is completed only when it is a good day; otherwise it is not completed.
+- `GET /api/calendar` returns the signed-in member’s check-in history for that calendar.
+- The signed-in member’s display name sits on the right of the **On Habits** title.
+
+### Changed
+
+- Calendar weeks start on Saturday. Check-ins stay today-only; streak rules are unchanged.
+
 ## [v0.1.1] - 2026-12-17
 
 Documentation, branding, and tag-based production deploy.
